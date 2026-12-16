@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成AIってどんなもの？ 基礎と歴史をひとめぐり</title>
+<style>
+:root {
+  --paper: #f5f4f0; --surface: #ffffff; --ink: #1b1f24; --muted: #5a636d; --line: #d3d6d9;
+  --accent: #2b5d9b; --accent2: #b5532a; --tint: #e8eef7; --tint2: #f7ebe4;
+  --body: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --display: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --paper: #14171b; --surface: #1d2127; --ink: #e9ecef; --muted: #a2abb5; --line: #39404a;
+    --accent: #8db6ee; --accent2: #f0a07a; --tint: #1f2c3d; --tint2: #3a261d; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.85; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 18px 64px; display: flex; flex-direction: column; gap: 44px; }
+h1, h2 { font-family: var(--display); font-weight: 600; line-height: 1.35; margin: 0; }
+h1 { font-size: 32px; }
+h2 { font-size: 24px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+h3 { font-size: 18px; margin: 10px 0 0; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+ul, ol { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.box.warm { background: var(--tint2); border-color: transparent; }
+.box.cool { background: var(--tint); border-color: transparent; }
+nav ol { gap: 2px; }
+.timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--line); display: flex; flex-direction: column; gap: 18px; }
+.timeline li { position: relative; padding-left: 20px; }
+.timeline li::before { content: ""; position: absolute; left: -9px; top: 9px; width: 15px; height: 15px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+.timeline li.big::before { background: var(--accent2); border-color: var(--accent2); }
+.year { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.era { font-family: var(--display); font-size: 19px; margin-top: 8px; color: var(--muted); }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flow span.step { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; }
+.flow span.arrow { color: var(--muted); }
+.src { font-size: 14px; color: var(--muted); }
+.src li { word-break: break-all; }
+footer { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>生成AIってどんなもの？</h1>
+  <p class="lead">基礎のしくみから、ここまでの歴史と、最近の流れまでを、ひとめぐりする資料です。専門用語はできるだけ使わず、使うときは言いかえを添えます。</p>
+  <nav class="box">
+    <strong>もくじ</strong>
+    <ol>
+      <li><a href="#what">生成AIとは</a></li>
+      <li><a href="#how">しくみの基礎</a></li>
+      <li><a href="#history">歴史</a></li>
+      <li><a href="#now">最近の流れ（2024〜2025年）</a></li>
+      <li><a href="#limits">よく使われる例と、気をつけること</a></li>
+      <li><a href="#sources">出典</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="what">
+  <h2>1. 生成AIとは</h2>
+  <p>生成AIは、文章・画像・音声・プログラムなどを<strong>新しく作り出す</strong>AIです。</p>
+  <p>AIには、「この写真は猫か犬か」のように、与えられたものを<strong>見分ける</strong>のが仕事のものもあります。生成AIは、「猫の絵をかいて」「この文の続きを書いて」のように、<strong>まだ無いものを出す</strong>のが仕事です。</p>
+  <div class="box cool">
+    <strong>ひとことで言うと</strong>
+    <p>大量の例から「ありそうな形」を学び、それに沿って新しいものを組み立てる道具です。</p>
+  </div>
+</section>
+
+<section id="how">
+  <h2>2. しくみの基礎</h2>
+
+  <h3>2-1. 文章の生成AIは「次の一語当て」をくり返す</h3>
+  <p>文章の生成AIの中心にあるのは、<strong>言語モデル</strong>です。とても大きなものは、大規模言語モデル（LLM）と呼ばれます。たとえば、2022年11月に公開されたときの ChatGPT は、OpenAI の GPT-3.5 という系列のモデルを調整して作られていました。言語モデルがやっていることの芯は、とても単純です。</p>
+  <div class="flow" aria-label="次の一語を当てる流れ">
+    <span class="step">ここまでの文</span><span class="arrow">から</span>
+    <span class="step">次に来そうな語を当てる</span><span class="arrow">から</span>
+    <span class="step">文に足す</span><span class="arrow">から</span>
+    <span class="step">また次を当てる</span>
+  </div>
+  <p>たとえば「今日はいい」のあとには「天気」が来やすい、という見当を、膨大な文章から学んでいます。これを1語ずつくり返すと、長い文章になります。</p>
+  <p>ここで言う「語」は、実際には<strong>トークン</strong>という切れはしです。トークンは、単語そのものの場合もあれば、単語より細かい部分の場合もあります。文をトークンに切る方法の1つに、よく出る文字の組をまとめていく「BPE」という方法があります。</p>
+
+  <h3>2-2. 学び方は2段階</h3>
+  <ol>
+    <li><strong>事前学習</strong>：大量の文章で、次の一語当てをひたすら練習します。ここで言葉や知識の「土台」ができます。</li>
+    <li><strong>追加の調整</strong>：人が「こう答えてほしい」という例を見せたり、答えを比べて良いほうを選んだりして、質問に役立つように答える癖をつけます。人の評価を使って調整するやり方は、RLHF（人のフィードバックによる強化学習）と呼ばれます。</li>
+  </ol>
+  <p>OpenAI の InstructGPT の論文では、この調整をした小さなモデルの答えが、調整をしていない大きなモデル（GPT-3）の答えより、人に好まれたと報告されています。</p>
+
+  <h3>2-3. 大きくすると、良くなる</h3>
+  <p>2020年の研究で、モデルの大きさ・学習に使う文章の量・計算の量を増やすと、次の一語当ての誤りが、予測できる形でなめらかに減っていくことが示されました。</p>
+
+  <h3>2-4. 画像の生成AIは「ノイズを少しずつ消す」</h3>
+  <p>画像の生成AIの Stable Diffusion は、<strong>拡散モデル</strong>という方法を使っています。</p>
+  <div class="flow" aria-label="拡散モデルの流れ">
+    <span class="step">学習：きれいな画像にノイズを足していく</span><span class="arrow">から</span>
+    <span class="step">その逆、ノイズを取る練習をする</span><span class="arrow">から</span>
+    <span class="step">生成：まったくのノイズから少しずつ取って絵にする</span>
+  </div>
+  <p>砂嵐の画面から、少しずつ絵を浮かび上がらせるイメージです。Stable Diffusion では、「猫の絵」のような文の指示を、文を読み取る部品で数値に直し、ノイズを取るときの条件として渡します。</p>
+</section>
+
+<section id="history">
+  <h2>3. 歴史</h2>
+  <p>大きな節目は、丸をオレンジで塗りつぶしています。</p>
+
+  <p class="era">はじまり（1950〜1980年代）</p>
+  <ol class="timeline">
+    <li><span class="year">1950年</span>　アラン・チューリングが論文「計算する機械と知能」で、「機械は考えることができるか」という問いを、会話で人と見分けられるかという試験（模倣ゲーム）に置きかえて論じました。</li>
+    <li class="big"><span class="year">1956年</span>　米国のダートマス大学で研究会が開かれました。前の年に出たその研究会の提案書で、「人工知能（artificial intelligence）」という言葉が使われました。</li>
+    <li><span class="year">1966年</span>　ジョセフ・ワイゼンバウムが、人と機械が普段の言葉でやりとりすることを研究するためのプログラム ELIZA を発表しました。</li>
+    <li><span class="year">1986年</span>　ラメルハート、ヒントン、ウィリアムズが、ニューラルネットワーク（脳の神経のつながりをまねた計算のしくみ）の学び方「誤差逆伝播法」を Nature 誌に発表しました。</li>
+  </ol>
+
+  <p class="era">ニューラルネットワークの改良から深層学習へ（1990〜2010年代前半）</p>
+  <ol class="timeline">
+    <li><span class="year">1997年</span>　長い文の前後関係を覚えておける LSTM という方式が発表されました。</li>
+    <li class="big"><span class="year">2012年</span>　画像認識のコンテスト ILSVRC-2012 で、クリジェフスキーらの深いニューラルネットワークが、上位5つの候補に正解が入らない割合（誤り率）15.3％を出しました。2位は26.2％で、大きく上回りました。</li>
+    <li><span class="year">2013年</span>　画像などを作り出す方式の1つ、VAE（変分オートエンコーダー）が発表されました。</li>
+    <li><span class="year">2014年</span>　GAN（敵対的生成ネットワーク）が発表されました。作る役と、本物か見破る役を競わせて、本物らしい画像を作る方式です。</li>
+  </ol>
+
+  <p class="era">Transformer と大規模言語モデル（2017〜2021年）</p>
+  <ol class="timeline">
+    <li class="big"><span class="year">2017年</span>　Google の研究者らが論文「Attention Is All You Need」で、<strong>Transformer</strong> を発表しました。文の中のどの語とどの語が関係するかを、まとめて見渡す方式です。計算を並べて同時に進めやすいのが強みです。このあとに出てくる GPT・GPT-3・GPT-4 も、Transformer を土台にしています。</li>
+    <li><span class="year">2018年</span>　OpenAI が、Transformer を大量の文章で事前学習させる GPT（最初の版）を発表しました。同じ年に、Google が BERT を発表しました。BERT は、文の前と後ろの両方から語を読み取るように事前学習したモデルです。</li>
+    <li><span class="year">2020年</span>　OpenAI が GPT-3 を発表しました。パラメータ（学習で調整される数値）は1750億個です。例をいくつか見せるだけで、新しい作業をこなせることが示されました。同じ年に、モデルを大きくすると良くなる規則性の研究と、拡散モデルの代表的な論文（DDPM。2-4 で説明した、ノイズを取る練習で画像を作る方式）も出ています。</li>
+    <li><span class="year">2021年</span>　OpenAI が、文から画像を作る DALL·E を発表しました。</li>
+  </ol>
+
+  <p class="era">だれもが使う時代へ（2022年〜）</p>
+  <ol class="timeline">
+    <li><span class="year">2022年3月</span>　OpenAI が、人の評価で調整する InstructGPT の論文を出しました。</li>
+    <li><span class="year">2022年8月</span>　Stability AI が、画像生成の Stable Diffusion を一般に公開しました。学習済みのモデルそのものも配られました。一般公開を知らせる発表では、公開版で使うビデオメモリ（VRAM）は6.9GBになる見込みと書かれています。開発元のリポジトリでは、10GB 以上のビデオメモリを持つ GPU で動くと書かれています。</li>
+    <li class="big"><span class="year">2022年11月30日</span>　OpenAI が <strong>ChatGPT</strong> を公開しました。会話の形で使えるサービスです。</li>
+    <li><span class="year">2023年3月14日</span>　OpenAI が GPT-4 を発表しました。文章に加えて、画像も入力として受け取れます。同じ日に、Anthropic が Claude を発表しました。</li>
+    <li><span class="year">2024年9月</span>　OpenAI が o1-preview を発表しました。答える前に長く考える（推論する）ように訓練したモデルで、数学やプログラミングの難しい問題で成績を上げました。</li>
+    <li><span class="year">2024年11月</span>　Anthropic が、AIを外部のデータや道具につなぐための共通の決まり、Model Context Protocol（MCP）を公開しました。</li>
+  </ol>
+</section>
+
+<section id="now">
+  <h2>4. 最近の流れ（2024〜2025年）</h2>
+  <p>2024年から2025年にかけての各社の発表には、次の3つの流れが見えます。この資料を書いた2026年12月時点の最新の状況は、出典で確かめていません（未確認）。</p>
+  <ol>
+    <li><strong>いろいろなものを扱う</strong>：2024年5月に OpenAI が発表した GPT-4o は、文章・音声・画像・動画を入力にでき、文章・音声・画像を出力できると説明されています。</li>
+    <li><strong>考えてから答える</strong>：2024年9月の o1-preview のように、答える前に長く考えるよう訓練したモデルが出ています。</li>
+    <li><strong>道具を使って作業する</strong>：AIが道具を使い、何段階もの作業を進める「AIエージェント」という使い方が打ち出されています。2025年5月に Anthropic は、Claude Opus 4 と Claude Sonnet 4 を発表し、AIエージェントやプログラミングに強いと説明しました。同じ発表で、プログラミングを手伝う道具 Claude Code を、だれでも使える形で提供し始めました。MCP は、AIを道具につなぐための決まりです。</li>
+  </ol>
+</section>
+
+<section id="limits">
+  <h2>5. よく使われる例と、気をつけること</h2>
+  <div class="box cool">
+    <strong>よく使われる例</strong>
+    <p>使い道の例です。出典で確かめたものではありません（未確認）。</p>
+    <ul>
+      <li>文章の下書き、要約、言いかえ、翻訳</li>
+      <li>プログラムを書く、読む、直す手伝い</li>
+      <li>アイデアを広げる、たたき台を作る</li>
+    </ul>
+  </div>
+  <div class="box warm">
+    <strong>気をつけること</strong>
+    <ul>
+      <li><strong>もっともらしい誤り</strong>：事実と違うことを、もっともらしく書くことがあります。これは「ハルシネーション」と呼ばれます。GPT-4 の技術報告書でも、事実でないことを作り出すことがあり、十分に信頼できるわけではないと書かれています。大事な事実は、元の資料で確かめましょう。</li>
+      <li><strong>知識の締め切り</strong>：学習した時点より後のできごとは、そのままでは知りません。GPT-4 の技術報告書でも、学習したデータが2021年9月で切れていると書かれています。</li>
+      <li><strong>入れる情報</strong>：会社の秘密や個人情報を入れてよいかは、使うサービスの規約と、所属先の決まりを確かめましょう。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="sources">
+  <h2>6. 出典</h2>
+  <p>2026年12月16日に確認しました。論文は、原著の掲載先か、著者が公開した版（arXiv）です。</p>
+  <ul class="src">
+    <li>Turing, A. M. (1950). Computing Machinery and Intelligence. <i>Mind</i>. <a href="https://doi.org/10.1093/mind/LIX.236.433">https://doi.org/10.1093/mind/LIX.236.433</a></li>
+    <li>McCarthy, J. ほか (1955). A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence. <a href="http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf">http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf</a></li>
+    <li>Dartmouth College. Artificial Intelligence (AI) Coined at Dartmouth. <a href="https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth">https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth</a></li>
+    <li>Weizenbaum, J. (1966). ELIZA. <i>Communications of the ACM</i>. <a href="https://doi.org/10.1145/365153.365168">https://doi.org/10.1145/365153.365168</a></li>
+    <li>Rumelhart, D. E., Hinton, G. E., Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature</i>. <a href="https://doi.org/10.1038/323533a0">https://doi.org/10.1038/323533a0</a></li>
+    <li>Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. <i>Neural Computation</i>. <a href="https://doi.org/10.1162/neco.1997.9.8.1735">https://doi.org/10.1162/neco.1997.9.8.1735</a></li>
+    <li>Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NeurIPS. <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html</a></li>
+    <li>Kingma, D. P., Welling, M. (2013). Auto-Encoding Variational Bayes. <a href="https://arxiv.org/abs/1312.6114">https://arxiv.org/abs/1312.6114</a></li>
+    <li>Goodfellow, I. ほか (2014). Generative Adversarial Networks. <a href="https://arxiv.org/abs/1406.2661">https://arxiv.org/abs/1406.2661</a></li>
+    <li>Sennrich, R., Haddow, B., Birch, A. (2015). Neural Machine Translation of Rare Words with Subword Units（BPE）. <a href="https://arxiv.org/abs/1508.07909">https://arxiv.org/abs/1508.07909</a></li>
+    <li>Vaswani, A. ほか (2017). Attention Is All You Need. <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+    <li>Radford, A. ほか (2018). Improving Language Understanding by Generative Pre-Training. OpenAI. <a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf">https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf</a></li>
+    <li>Devlin, J. ほか (2018). BERT. <a href="https://arxiv.org/abs/1810.04805">https://arxiv.org/abs/1810.04805</a></li>
+    <li>Kaplan, J. ほか (2020). Scaling Laws for Neural Language Models. <a href="https://arxiv.org/abs/2001.08361">https://arxiv.org/abs/2001.08361</a></li>
+    <li>Brown, T. B. ほか (2020). Language Models are Few-Shot Learners（GPT-3）. <a href="https://arxiv.org/abs/2005.14165">https://arxiv.org/abs/2005.14165</a></li>
+    <li>Ho, J., Jain, A., Abbeel, P. (2020). Denoising Diffusion Probabilistic Models. <a href="https://arxiv.org/abs/2006.11239">https://arxiv.org/abs/2006.11239</a></li>
+    <li>OpenAI (2021). DALL·E: Creating images from text. <a href="https://openai.com/index/dall-e/">https://openai.com/index/dall-e/</a></li>
+    <li>Ouyang, L. ほか (2022). Training language models to follow instructions with human feedback（InstructGPT）. <a href="https://arxiv.org/abs/2203.02155">https://arxiv.org/abs/2203.02155</a></li>
+    <li>Stability AI (2022). Stable Diffusion Public Release. <a href="https://stability.ai/news-updates/stable-diffusion-public-release">https://stability.ai/news-updates/stable-diffusion-public-release</a></li>
+    <li>CompVis. stable-diffusion（公式リポジトリの README）. <a href="https://github.com/CompVis/stable-diffusion">https://github.com/CompVis/stable-diffusion</a></li>
+    <li>OpenAI (2022). Introducing ChatGPT. <a href="https://openai.com/index/chatgpt/">https://openai.com/index/chatgpt/</a></li>
+    <li>OpenAI (2023). GPT-4. <a href="https://openai.com/index/gpt-4-research/">https://openai.com/index/gpt-4-research/</a></li>
+    <li>OpenAI (2023). GPT-4 Technical Report. <a href="https://arxiv.org/abs/2303.08774">https://arxiv.org/abs/2303.08774</a></li>
+    <li>Anthropic (2023). Introducing Claude. <a href="https://www.anthropic.com/news/introducing-claude">https://www.anthropic.com/news/introducing-claude</a></li>
+    <li>OpenAI (2024). Introducing OpenAI o1-preview. <a href="https://openai.com/index/introducing-openai-o1-preview/">https://openai.com/index/introducing-openai-o1-preview/</a></li>
+    <li>OpenAI (2024). Hello GPT-4o. <a href="https://openai.com/index/hello-gpt-4o/">https://openai.com/index/hello-gpt-4o/</a></li>
+    <li>Anthropic (2024). Introducing the Model Context Protocol. <a href="https://www.anthropic.com/news/model-context-protocol">https://www.anthropic.com/news/model-context-protocol</a></li>
+    <li>Anthropic (2025). Introducing Claude 4. <a href="https://www.anthropic.com/news/claude-4">https://www.anthropic.com/news/claude-4</a></li>
+  </ul>
+</section>
+
+<footer>
+  <p>この資料は生成AIの手を借りて書き、記述は上の出典と照らし合わせて確かめています。出典で確かめられなかった記述には「未確認」と書いています。</p>
+</footer>
+
+</main>
+</body>
+</html>
