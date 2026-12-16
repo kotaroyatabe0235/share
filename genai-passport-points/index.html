@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生成AIパスポート 要点まとめ</title>
+<style>
+:root {
+  --paper: #f5f4f0; --surface: #ffffff; --ink: #1b1f24; --muted: #5a636d; --line: #d3d6d9;
+  --accent: #2b5d9b; --accent2: #b5532a; --tint: #e8eef7; --tint2: #f7ebe4;
+  --body: "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --display: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --paper: #14171b; --surface: #1d2127; --ink: #e9ecef; --muted: #a2abb5; --line: #39404a;
+    --accent: #8db6ee; --accent2: #f0a07a; --tint: #1f2c3d; --tint2: #3a261d; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.85; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 18px 64px; display: flex; flex-direction: column; gap: 44px; }
+h1, h2 { font-family: var(--display); font-weight: 600; line-height: 1.35; margin: 0; }
+h1 { font-size: 32px; }
+h2 { font-size: 24px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+h3 { font-size: 18px; margin: 10px 0 0; }
+p { margin: 0; }
+section { display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-direction: column; gap: 10px; }
+ul, ol { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; }
+a { color: var(--accent); }
+.lead { color: var(--muted); }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.box.warm { background: var(--tint2); border-color: transparent; }
+.box.cool { background: var(--tint); border-color: transparent; }
+nav ol { gap: 2px; }
+.timeline { list-style: none; padding: 0; margin: 0; border-left: 3px solid var(--line); display: flex; flex-direction: column; gap: 18px; }
+.timeline li { position: relative; padding-left: 20px; }
+.timeline li::before { content: ""; position: absolute; left: -9px; top: 9px; width: 15px; height: 15px; border-radius: 50%; background: var(--surface); border: 3px solid var(--accent); }
+.timeline li.big::before { background: var(--accent2); border-color: var(--accent2); }
+.year { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.era { font-family: var(--display); font-size: 19px; margin-top: 8px; color: var(--muted); }
+.flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.flow span.step { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; }
+.flow span.arrow { color: var(--muted); }
+.src { font-size: 14px; color: var(--muted); }
+.src li { word-break: break-all; }
+footer { font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>生成AIパスポート 要点まとめ</h1>
+  <p class="lead">生成AIパスポート試験の公式シラバス（2027年2月試験より適用）の5つの章に沿って、要点だけをまとめた資料です。全部の項目を詳しく書くと長くなるので、各項目の芯になる考え方と、シラバスの詳細キーワードのうち主なものにしぼっています。</p>
+  <div class="box warm">
+    <strong>使い方の注意</strong>
+    <ul>
+      <li>この資料は、試験を運営する団体が作ったものではありません。出題の範囲と細かい言葉は、必ず公式のシラバスと公式テキストで確かめてください。</li>
+      <li>公式のシラバスでは、2026年10月試験までが旧シラバス、2027年2月試験からが新シラバスです。この資料は新シラバスに合わせています。</li>
+      <li>法律やガイドラインは改訂されます。ここに書いた版と日付は、2026年12月16日に確かめたものです。</li>
+    </ul>
+  </div>
+  <nav class="box">
+    <strong>もくじ</strong>
+    <ol>
+      <li><a href="#c1">AIの基礎と歴史</a></li>
+      <li><a href="#c2">生成AI</a></li>
+      <li><a href="#c3">AIエージェント</a></li>
+      <li><a href="#c4">生成AIのリスク予防・AI倫理・ガバナンス</a></li>
+      <li><a href="#c5">生成AIの実践と活用事例</a></li>
+      <li><a href="#sources">出典</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="c1">
+  <h2>第1章 AIの基礎と歴史</h2>
+
+  <h3>ルールベースと機械学習</h3>
+  <ul>
+    <li><strong>ルールベース</strong>：人が「こうなったらこうする」という決まりを書いて動かす方式です。決まりを書ききれない複雑な問題には弱いのが限界です。</li>
+    <li><strong>機械学習</strong>：データからパターンを学び、予測できるようにする方式です。決まりを人が書かず、データから見つけさせます。</li>
+  </ul>
+
+  <h3>機械学習の主な学び方</h3>
+  <ul>
+    <li><strong>教師あり学習</strong>：正解のついたデータで学びます。数値を当てるのが<strong>回帰</strong>、種類を当てるのが<strong>分類</strong>です。</li>
+    <li><strong>教師なし学習</strong>：正解のないデータから、似たものの集まりなどの構造を見つけます。代表が<strong>クラスタリング</strong>です。</li>
+    <li><strong>強化学習</strong>：試してみた行動に<strong>報酬</strong>を与え、報酬が多くなる行動を学ばせます。</li>
+    <li>シラバスには、正解つきのデータを一部だけ使う<strong>半教師あり学習</strong>と、<strong>ノーフリーランチ定理</strong>も挙がっています。ノーフリーランチ定理は、どんな問題にも最善の万能な手法は無いという考え方として説明されます（この説明は出典で確かめていません。未確認）。</li>
+  </ul>
+
+  <h3>ニューラルネットワークとディープラーニング</h3>
+  <ul>
+    <li>ニューラルネットワークは、<strong>入力層・隠れ層・出力層</strong>でできています。層と層のつながりには<strong>重み</strong>があり、<strong>活性化関数</strong>で計算に曲がりを入れます。</li>
+    <li>学習では、答えのずれを<strong>損失関数</strong>で測り、ずれが小さくなる向きに重みを少しずつ直します（<strong>勾配降下法</strong>）。直す量を出力側から入力側へ順に計算するのが<strong>誤差逆伝播法</strong>です。</li>
+    <li>隠れ層を何層も重ねたものを使うのが<strong>ディープラーニング</strong>（深層学習）です。</li>
+    <li><strong>過学習</strong>：学習に使ったデータにだけ合いすぎて、新しいデータでは外れる状態です。対策に<strong>正則化</strong>や<strong>ドロップアウト</strong>、<strong>アーリーストッピング</strong>があります。</li>
+    <li><strong>転移学習</strong>：ある作業で学んだモデルを、別の作業に使い回します。<strong>ファインチューニング</strong>は、学習済みのモデルを追加のデータで調整することです。</li>
+  </ul>
+
+  <h3>代表的なモデル</h3>
+  <ul>
+    <li><strong>CNN</strong>：<strong>畳み込み</strong>で画像の特徴をとらえます。画像認識で使われます。</li>
+    <li><strong>RNN</strong>：文や音声のような順番のあるデータ（シーケンスデータ）を扱います。長くなると学習がうまく進まなくなる<strong>勾配消失問題</strong>がありました。</li>
+    <li><strong>LSTM</strong>：RNN を改良し、長い前後関係を覚えやすくしたものです。</li>
+    <li><strong>VAE</strong>（変分オートエンコーダ）：データを<strong>エンコーダ</strong>で<strong>潜在変数</strong>に縮め、<strong>デコーダ</strong>で戻すことを学び、新しいデータを作れるようにします。</li>
+    <li><strong>GAN</strong>（敵対的生成ネットワーク）：作る役（<strong>生成器</strong>）と、本物か見破る役（識別器）を競わせて学ばせます。</li>
+    <li><strong>識別系AI</strong>は見分けるのが仕事、<strong>生成系AI</strong>は新しく作るのが仕事です。</li>
+  </ul>
+
+  <h3>AIの歴史</h3>
+  <ul>
+    <li><strong>ダートマス会議</strong>（1956年）：前の年の研究会の提案書で、「人工知能（artificial intelligence）」という言葉が使われました。</li>
+    <li><strong>第一次AIブーム</strong>（1950年代後半〜1960年代）：<strong>推論</strong>と<strong>探索</strong>。迷路や定理の証明は解けても、現実の複雑な問題は解けず、冬の時代へ。</li>
+    <li><strong>第二次AIブーム</strong>（1980年代）：<strong>知識</strong>を与える<strong>エキスパートシステム</strong>。知識を人が全部書く必要があり、限界から再び冬の時代へ。</li>
+    <li><strong>第三次AIブーム</strong>（2000年代〜）：<strong>ビッグデータ</strong>で学ぶ<strong>機械学習</strong>と、特徴を自分でつかむ<strong>ディープラーニング</strong>。</li>
+    <li>ブームと冬の時代（<strong>AIの冬</strong>）は、社会の期待が技術の実力を上回り、その差が明らかになることでくり返したと評価されています。</li>
+    <li>その後、Transformer（2017年）と大規模言語モデル、拡散モデルにより、生成AIの時代につながります。</li>
+    <li><strong>シンギュラリティ</strong>（技術的特異点）：AIなどの技術の進歩が、人間の予測や理解を超える転換点を迎えるという考え方です（この定義は出典で確かめていません。未確認）。</li>
+  </ul>
+</section>
+
+<section id="c2">
+  <h2>第2章 生成AI</h2>
+
+  <h3>Transformer 以降の技術</h3>
+  <ul>
+    <li><strong>Transformer</strong>（2017年）：<strong>Self-Attention</strong>（自己注意機構）で、文の中のどの語とどの語が関係するかをまとめて計算します。各語から <strong>Query・Key・Value</strong> を作り、Query と Key の近さで、どの Value をどれだけ使うかを決めます。計算を並べて同時に進めやすいのが強みです。</li>
+    <li><strong>拡散モデル</strong>：画像にノイズを足していく過程（<strong>拡散過程</strong>）の逆、ノイズを取る過程（<strong>逆拡散過程</strong>）を学び、ノイズから画像を作ります。</li>
+    <li><strong>潜在拡散モデル</strong>：画像そのものではなく、縮めた表現（潜在空間）の上で拡散を行い、計算を軽くします。Stable Diffusion はこの方式です。</li>
+    <li><strong>基盤モデル</strong>：大量のデータで学習し、いろいろな作業に合わせて使い回せるモデルです。</li>
+    <li><strong>マルチモーダル</strong>：文章・画像・音声など、複数の種類（<strong>モダリティ</strong>）のデータを扱えることです。</li>
+  </ul>
+
+  <h3>学習の3段階</h3>
+  <ol>
+    <li><strong>事前学習</strong>：大量の文章で<strong>次トークン予測</strong>を学び、土台を作ります。</li>
+    <li><strong>ファインチューニング</strong>：人が書いた手本の答えで、指示に従うように調整します（教師ありファインチューニング、<strong>指示チューニング</strong>）。</li>
+    <li><strong>RLHF</strong>（人間のフィードバックによる強化学習）：人が答えを比べて順位をつけ、それから<strong>報酬モデル</strong>を作り、報酬が高くなるように調整します。</li>
+  </ol>
+  <ul>
+    <li><strong>スケーリング則</strong>：モデルの大きさ（<strong>パラメータ</strong>数）・データの量・計算の量を増やすと、性能がなめらかに上がるという規則性です。</li>
+    <li><strong>創発的能力</strong>：小さなモデルには無く、大きなモデルで現れる能力です。</li>
+    <li>学習データには、<strong>データの品質</strong>、<strong>バイアス</strong>（偏り）、<strong>著作権</strong>の課題があります。</li>
+  </ul>
+
+  <h3>生成（推論）のしくみ</h3>
+  <ul>
+    <li><strong>トークン化</strong>：文を<strong>トークン</strong>に切ります。単語そのものの場合も、単語より細かい<strong>サブワード</strong>の場合もあります。</li>
+    <li><strong>埋め込み</strong>（Embedding）：トークンを数の並び（<strong>ベクトル</strong>）に直します。意味が近い語は、近いベクトルになります。</li>
+    <li>モデルは、次のトークンの<strong>確率分布</strong>を出し、そこから1つ選ぶことをくり返します。</li>
+    <li><strong>ハルシネーション</strong>：事実と違うことを、もっともらしく出力することです。</li>
+    <li>起こる理由の1つは、事前学習が「次の語を当てる」練習で、文ごとに正しいか誤りかの印がついていないことです。また、学習と評価のやり方が、「分からない」と言うより当て推量をするほうを得させる作りになっていることも、理由に挙げられています（OpenAI、2025年）。</li>
+    <li><strong>Temperature</strong>：選び方のばらつきの度合いです。低いと決まった答えに寄り、高いと多様になります。</li>
+    <li><strong>Top-p</strong>：確率の高い順に足して p に達するまでの候補だけから選ぶ方法です。</li>
+    <li><strong>コンテキストウィンドウ</strong>：1回に扱えるトークンの量の上限です。入力と出力の両方を含みます。</li>
+  </ul>
+
+  <h3>LLM の基礎</h3>
+  <ul>
+    <li><strong>LM</strong>（言語モデル）は、文の続きの確率を扱うモデルです。それを大規模にしたものが <strong>LLM</strong>（大規模言語モデル）です。</li>
+    <li><strong>クラウド型LLM</strong>：事業者のサーバーで動くものを、ネット経由で使います。</li>
+    <li><strong>オンプレミスLLM</strong>：自社の設備で動かします。データを外に出さずに済み、<strong>データ主権</strong>を保ちやすくなります。</li>
+    <li><strong>オープンウェイト</strong>：学習済みの重みが公開されたモデルです。使う条件は<strong>ライセンス</strong>で確かめます。</li>
+  </ul>
+
+  <h3>ChatGPT と主要なモデルの動き</h3>
+  <ul>
+    <li>GPT（2018年）から GPT-3（2020年）へと大きくなり、2022年11月に、GPT-3.5 系列のモデルを調整した <strong>ChatGPT</strong> が公開されました。</li>
+    <li>GPT-4（2023年）は画像も入力でき、GPT-4o（2024年）は文章・音声・画像・動画を入力にできると発表されました。</li>
+    <li><strong>推論モデル</strong>：答える前に長く考えるよう訓練したモデルです（2024年の o1-preview など）。考える途中の手順を出させるのが<strong>思考の連鎖</strong>（Chain-of-Thought）です。</li>
+    <li>シラバスに挙がっている主なサービスは、ChatGPT（OpenAI）、Gemini（Google）、Claude（Anthropic）、Copilot（Microsoft）です。名前と機能はすぐ変わるので、最新の情報を自分で集める力も求められています。</li>
+    <li>シラバスには、OpenAI の Operator と Codex も挙がっています。Operator（2025年1月）は、エージェント自身が持つブラウザを使って作業するエージェントです。2025年7月からは、ChatGPT の「ChatGPT agent」に組み込まれています。Codex（2025年5月）は、クラウドで動く、ソフトウェア開発のエージェントです。</li>
+    <li>シラバスは GPT のモデルを「GPT-6 Astra」まで挙げています。この資料では、GPT-4o より後の GPT シリーズのモデルは、出典で確かめていないので扱っていません。</li>
+  </ul>
+
+  <h3>画像・音楽・音声・動画の生成AI</h3>
+  <ul>
+    <li>画像の一部だけを描き直すのが<strong>インペインティング</strong>です。</li>
+    <li>声のまねができる音声生成（<strong>ボイスクローニング</strong>）や動画生成は、<strong>ディープフェイク</strong>に悪用されうるため、<strong>本人の同意</strong>が大事です。</li>
+    <li>シラバスには、<strong>電子透かし</strong>、作られた経緯を示す<strong>来歴情報</strong>、<strong>C2PA</strong> が挙がっています。C2PA は、コンテンツの来歴を示すための標準です。</li>
+  </ul>
+</section>
+
+<section id="c3">
+  <h2>第3章 AIエージェント</h2>
+
+  <h3>AIエージェントとは</h3>
+  <ul>
+    <li>AIが道具を使い、何段階もの作業を進めるしくみです。対話型の生成AIが「答える」のに対し、エージェントは「作業を進める」ところが違います。</li>
+    <li><strong>ワークフロー型</strong>：決めておいた手順の中で、AIを部品として使います。</li>
+    <li><strong>自律型</strong>：AIが自分で手順を決め、道具を選んで進めます。</li>
+    <li>大事な判断の前に人が確かめるしくみを、<strong>Human-in-the-Loop</strong> といいます。</li>
+  </ul>
+
+  <h3>RAG（検索拡張生成）</h3>
+  <ul>
+    <li>答える前に、外部の資料から関係する部分を<strong>検索</strong>し、それを手がかりに生成するしくみです。学習していない情報や新しい情報に答えやすくなり、ハルシネーションを減らす助けになります。</li>
+    <li>資料は<strong>チャンク</strong>に分け、<strong>埋め込み</strong>にして<strong>ベクトルデータベース</strong>に入れておきます。意味の近さで探すのが<strong>意味的検索</strong>（セマンティック検索）、言葉の一致による検索（BM25 など）と組み合わせるのが<strong>ハイブリッド検索</strong>、結果を並べ直すのが<strong>リランキング</strong>です。</li>
+    <li>発展形に、検索の前後を工夫する Advanced RAG、エージェントが検索のしかたを判断しながら進める Agentic RAG、資料から<strong>知識グラフ</strong>を作って使う Graph RAG があります。</li>
+  </ul>
+
+  <h3>エージェントのしくみ</h3>
+  <ul>
+    <li>LLM を中心に、<strong>タスク分解と計画</strong>、<strong>ツールの実行</strong>（Function Calling、Tool Use）、<strong>記憶</strong>（短期メモリ・長期メモリ）を組み合わせます。</li>
+    <li>考える（推論）、動く（行動）、結果を見る（観察）、計画を直す（再計画）をくり返す<strong>フィードバックループ</strong>で進みます。</li>
+    <li><strong>コンテキストエンジニアリング</strong>：限られたコンテキストウィンドウに、何をどの順で入れるかを設計することです。</li>
+    <li><strong>ガードレール</strong>：望ましくない入力や出力を止める仕掛けです。</li>
+  </ul>
+
+  <h3>外部との連携</h3>
+  <ul>
+    <li><strong>MCP</strong>（Model Context Protocol）：AIを外部のデータや道具につなぐための共通の決まりです。2024年11月に Anthropic が公開しました。</li>
+    <li><strong>A2A</strong>（Agent-to-Agent）：エージェントどうしが連携するための決まりです。2025年4月に Google が発表しました。</li>
+    <li><strong>Agent Skills</strong>：手順書や台本などをまとめておき、エージェントが必要なときに読み込んで使うしくみです。Anthropic が発表しました。</li>
+    <li>複数のエージェントが一緒に動くのが<strong>マルチエージェント</strong>です。とりまとめ役のエージェントから仕事を任されて動くのが<strong>サブエージェント</strong>です。</li>
+  </ul>
+
+  <h3>ツールと活用</h3>
+  <ul>
+    <li><strong>コーディングエージェント</strong>：コードを読み、書き、試して直し、プルリクエストまで進めます。</li>
+    <li>ほかに、ブラウザやパソコンを操作するエージェント（OpenAI の Operator、Anthropic のコンピューター操作など）、何段階も検索して調べる<strong>ディープリサーチ</strong>（リサーチ）の機能があります。</li>
+  </ul>
+
+  <h3>リスクと安全</h3>
+  <ul>
+    <li><strong>権限の過剰付与</strong>：必要以上の権限や機能を与えると、誤りや悪用の被害が大きくなります。必要な分だけ与える<strong>最小権限の原則</strong>で防ぎます。</li>
+    <li><strong>プロンプトインジェクション</strong>：入力に仕込んだ指示で、AIの振る舞いを意図しない方向に変える攻撃です。利用者が直接入力するものと、AIが読み込んだ文書やWebページに仕込まれたもの（間接）があります。</li>
+    <li>1つの誤りが次の作業に引き継がれて広がる<strong>連鎖的なエラー</strong>にも注意します。</li>
+    <li>対策は、<strong>サンドボックス</strong>（隔離した環境で動かす）、<strong>多層防御</strong>、人による確認、評価（<strong>Eval</strong>）と<strong>継続的なモニタリング</strong>です。</li>
+  </ul>
+</section>
+
+<section id="c4">
+  <h2>第4章 生成AIのリスク予防・AI倫理・ガバナンス</h2>
+  <p>試験の公式ページで「最重点項目」とされている章です。</p>
+
+  <h3>基本の構え</h3>
+  <ul>
+    <li>AIは補助者で、<strong>最終的な責任は人間</strong>にあります。出力をうのみにせず、<strong>一次情報</strong>で確かめます。</li>
+    <li>用途と影響の大きさで、使う・慎重に使う・使わないを判断します。<strong>AIを使わない判断</strong>も選択肢です。</li>
+  </ul>
+
+  <h3>代表的なリスク</h3>
+  <ul>
+    <li>出力の誤り（ハルシネーション）、<strong>情報漏えい</strong>、個人情報とプライバシーの侵害、<strong>著作権</strong>などの権利侵害、<strong>肖像権</strong>・<strong>パブリシティ権</strong>の侵害、名誉毀損や炎上、差別・偏見・バイアス、ディープフェイクによるなりすまし、詐欺やサイバー攻撃への悪用、エージェントの想定外の動きとプロンプトインジェクション。</li>
+  </ul>
+
+  <h3>シャドーAI</h3>
+  <ul>
+    <li>会社が認めていないAIツールを、従業員が業務で勝手に使うことです。シャドーITのAI版です（この定義は出典で確かめていません。未確認）。</li>
+    <li>何がどこに入力されたか追えなくなり、情報漏えいにつながります。会社は<strong>承認済みツール</strong>と使ってよい情報を決め、従業員はそれを守ります。</li>
+  </ul>
+
+  <h3>出力の評価と検証</h3>
+  <ul>
+    <li>用途と影響度に応じて、確かめる深さ（<strong>検証レベル</strong>）を変えます。</li>
+    <li><strong>ファクトチェック</strong>（事実・数値・出典・新しさ）と、<strong>妥当性レビュー</strong>（前提・論理・抜け漏れ）を行い、<strong>採用・修正・破棄・専門家確認</strong>のどれにするかを決めます。</li>
+  </ul>
+
+  <h3>個人情報と秘密情報</h3>
+  <ul>
+    <li><strong>個人情報</strong>：生きている個人に関する情報で、特定の個人を識別できるものです。<strong>個人識別符号</strong>（マイナンバーや、指紋などの体の特徴を変換した符号など）を含むものも個人情報です。</li>
+    <li><strong>要配慮個人情報</strong>：人種、信条、病歴、犯罪の経歴など、とくに配慮が要る情報です。取得には原則として本人の同意が要ります。</li>
+    <li>個人データを<strong>第三者に提供</strong>するには、原則として本人の同意が要ります。</li>
+    <li>2026年7月17日に、改正法が公布されました。統計情報などの作成にだけ使う場合は、個人データの第三者提供と、公開されている要配慮個人情報の取得に、本人の同意が要らなくなります。この「統計情報などの作成」には、統計の作成と同じように扱えるAI開発も含まれます。この例外は、まだ施行されていません（改正の大部分は、原則として公布から2年以内に施行）。この節のほかの説明は、いま施行されている法律にもとづきます。</li>
+    <li>加工の種類に、ほかの情報と照らし合わせないと個人を識別できないようにした<strong>仮名加工情報</strong>と、個人を識別できず元にも戻せないようにした<strong>匿名加工情報</strong>があります。</li>
+    <li>個人情報保護委員会は、生成AIサービスに個人情報を入力するときの注意を呼びかけています（2023年6月）。</li>
+    <li><strong>営業秘密</strong>として不正競争防止法で守られるには、<strong>秘密管理性・有用性・非公知性</strong>の3つが要ります。</li>
+  </ul>
+
+  <h3>著作権と知的財産</h3>
+  <ul>
+    <li><strong>AIの学習</strong>：著作権法第30条の4で、情報解析のように、著作物の表現を味わう（享受する）目的ではない利用は、原則として許諾なしにできます。ただし、享受の目的が少しでもあれば対象外で、著作権者の利益を不当に害する場合も対象外です。</li>
+    <li><strong>生成・利用</strong>：AIで作ったものが既存の著作物と似ていて（<strong>類似性</strong>）、それをもとにしている（<strong>依拠性</strong>）と、著作権侵害になりえます。</li>
+    <li><strong>AI生成物の著作物性</strong>：人が<strong>創作的寄与</strong>をしていれば著作物になりえます。AIが自律的に作っただけのものは、著作物にあたらないと考えられています。</li>
+    <li>ほかに、<strong>商標権・意匠権・特許権</strong>、サービスの<strong>利用規約</strong>と<strong>ライセンス</strong>、<strong>商用利用</strong>の条件を確かめます。</li>
+  </ul>
+
+  <h3>AI倫理と AI事業者ガイドライン</h3>
+  <ul>
+    <li><strong>ELSI</strong>：技術がもたらす、倫理的・法的・社会的な課題のことです。</li>
+    <li><strong>AI事業者ガイドライン</strong>：総務省と経済産業省がまとめた指針です。第1.0版が2024年4月に出て、2026年3月31日に第1.2版が出ています。法的な強制力のない、事業者が自主的に取り組むための指針です。</li>
+    <li>各主体に共通の指針は、<strong>人間中心</strong>、<strong>安全性</strong>、<strong>公平性</strong>、<strong>プライバシー保護</strong>、<strong>セキュリティ確保</strong>、<strong>透明性</strong>、<strong>アカウンタビリティ</strong>です。社会と連携した取組として、<strong>教育・リテラシー</strong>、<strong>公正競争確保</strong>、<strong>イノベーション</strong>が挙げられています。</li>
+    <li>社会への影響として、偽情報・誤情報、<strong>エコーチェンバー</strong>や<strong>フィルターバブル</strong>、雇用・格差・環境負荷も挙がっています。</li>
+  </ul>
+
+  <h3>AIガバナンスと社内ガイドライン</h3>
+  <ul>
+    <li><strong>AIガバナンス</strong>：AIのリスクを管理しながら活用するための、組織のしくみと運用です。状況の変化に合わせて見直し続ける<strong>アジャイル・ガバナンス</strong>の考え方がとられています。</li>
+    <li>社内ガイドラインには、使ってよいツール、入力してよい情報、新しいツールの申請と承認の流れ、出力の扱い、利用ログとモニタリング、インシデント対応、コストの管理などを書きます。</li>
+    <li>ツールを選ぶときは、データの保存場所、学習に使われるか、認証（多要素認証・シングルサインオン）、第三者認証（ISMS など）を確かめます。</li>
+  </ul>
+
+  <h3>AI法と国際ルール</h3>
+  <ul>
+    <li><strong>AI法</strong>（人工知能関連技術の研究開発及び活用の推進に関する法律）：令和7年（2025年）6月4日の法律第53号です。AIの研究開発と活用を進めるための法律で、内閣に<strong>人工知能戦略本部</strong>を置き、<strong>人工知能基本計画</strong>を作ることなどを定めています。</li>
+    <li>AI法は、AIが<strong>安全保障</strong>の観点からも重要な技術だとして、国内でAIを研究開発する力を保つことと、産業の国際競争力を高めることを掲げています。また、国が<strong>AI人材</strong>の確保と養成に取り組むことも定めています。</li>
+    <li><strong>広島AIプロセス</strong>：2023年の G7 広島サミットをきっかけに始まった、生成AIの国際的なルールづくりの枠組みです。国際指針と国際行動規範がまとめられました。</li>
+    <li><strong>EU AI Act</strong>（EUのAI規則）：リスクの大きさでAIを分けて規制する<strong>リスクベース・アプローチ</strong>をとります。2024年8月1日に発効しました。</li>
+  </ul>
+</section>
+
+<section id="c5">
+  <h2>第5章 生成AIの実践と活用事例</h2>
+
+  <h3>プロンプトエンジニアリング</h3>
+  <ul>
+    <li>指示には、役割、目的、背景、条件、出力の形を入れると、ねらった答えに近づきやすくなります。</li>
+    <li><strong>Zero-Shot</strong>：例を見せずに指示だけで頼みます。</li>
+    <li><strong>Few-Shot</strong>：いくつか例を見せてから頼みます。モデルの重みを変えずに、プロンプトに入れた指示や例だけで作業をこなさせることを、<strong>In-Context Learning</strong>（文脈内学習）といいます。</li>
+    <li><strong>Chain-of-Thought</strong>（思考の連鎖）：答えまでの途中の考えを書かせると、計算や推論の問題で正答が増えることがあります。</li>
+    <li>1回で決めようとせず、出力を見て指示を直す<strong>対話的な改善</strong>をくり返します。</li>
+  </ul>
+
+  <h3>業務での使い方（シラバスに挙がっている場面）</h3>
+  <ul>
+    <li><strong>文書とコミュニケーション</strong>：メールや文書の下書き、校正、要約、議事録、翻訳、スライド作成。</li>
+    <li><strong>企画とマーケティング</strong>：キャッチコピー、企画の壁打ち、アンケート、SNS投稿、LP（ランディングページ）、市場や競合の調査。</li>
+    <li><strong>クリエイティブ制作</strong>：画像・動画・音声・音楽の生成、デザイン案、多言語への展開。</li>
+    <li><strong>データ分析とリサーチ</strong>：データの整形と集計、大量の文書からの抜き出し、ディープリサーチ、定例レポートの自動化。</li>
+    <li><strong>開発と業務自動化</strong>：コーディングエージェントによる開発、定型業務やブラウザ操作の自動化。</li>
+    <li><strong>業種別</strong>：<strong>AX</strong>（AIトランスフォーメーション）と DX（デジタルトランスフォーメーション）をキーワードに、業種ごとの活用が扱われます。</li>
+  </ul>
+  <div class="box cool">
+    <strong>どの場面でも共通の注意</strong>
+    <ul>
+      <li>事実と数値は一次情報で確かめる（<strong>検算</strong>を含む）。</li>
+      <li>個人情報と機密情報を、承認されていないツールに入れない。</li>
+      <li>生成物を社外に出す前に、著作権・肖像権・ライセンスを確かめる。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="sources">
+  <h2>出典</h2>
+  <p>2026年12月16日に確認しました。</p>
+  <ul class="src">
+    <li>一般社団法人生成AI活用普及協会（GUGA）. 生成AIパスポート試験シラバス（2027年2月試験より適用）. <a href="https://guga.or.jp/assets/syllabus.pdf">https://guga.or.jp/assets/syllabus.pdf</a></li>
+    <li>一般社団法人生成AI活用普及協会（GUGA）. 生成AIパスポート. <a href="https://guga.or.jp/generativeaiexam/">https://guga.or.jp/generativeaiexam/</a></li>
+    <li>Google. Machine Learning: What is ML?. <a href="https://developers.google.com/machine-learning/intro-to-ml/what-is-ml">https://developers.google.com/machine-learning/intro-to-ml/what-is-ml</a></li>
+    <li>Google. Machine Learning Crash Course: Neural networks: Nodes and hidden layers. <a href="https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers">https://developers.google.com/machine-learning/crash-course/neural-networks/nodes-hidden-layers</a></li>
+    <li>Google. Machine Learning Crash Course: Gradient descent. <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent">https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent</a></li>
+    <li>Google. Machine Learning Crash Course: Overfitting. <a href="https://developers.google.com/machine-learning/crash-course/overfitting">https://developers.google.com/machine-learning/crash-course/overfitting</a></li>
+    <li>Google. Machine Learning Crash Course: Overfitting（overfitting の説明）. <a href="https://developers.google.com/machine-learning/crash-course/overfitting/overfitting">https://developers.google.com/machine-learning/crash-course/overfitting/overfitting</a></li>
+    <li>Google. Machine Learning Glossary. <a href="https://developers.google.com/machine-learning/glossary">https://developers.google.com/machine-learning/glossary</a></li>
+    <li>Rumelhart, D. E., Hinton, G. E., Williams, R. J. (1986). Learning representations by back-propagating errors. <i>Nature</i>. <a href="https://doi.org/10.1038/323533a0">https://doi.org/10.1038/323533a0</a></li>
+    <li>Srivastava, N. ほか (2014). Dropout: A Simple Way to Prevent Neural Networks from Overfitting. <i>JMLR</i>. <a href="https://jmlr.org/papers/v15/srivastava14a.html">https://jmlr.org/papers/v15/srivastava14a.html</a></li>
+    <li>Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NeurIPS. <a href="https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html">https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html</a></li>
+    <li>Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. <i>Neural Computation</i>. <a href="https://doi.org/10.1162/neco.1997.9.8.1735">https://doi.org/10.1162/neco.1997.9.8.1735</a></li>
+    <li>Kingma, D. P., Welling, M. (2013). Auto-Encoding Variational Bayes. <a href="https://arxiv.org/abs/1312.6114">https://arxiv.org/abs/1312.6114</a></li>
+    <li>Goodfellow, I. ほか (2014). Generative Adversarial Networks. <a href="https://arxiv.org/abs/1406.2661">https://arxiv.org/abs/1406.2661</a></li>
+    <li>McCarthy, J. ほか (1955). A Proposal for the Dartmouth Summer Research Project on Artificial Intelligence. <a href="http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf">http://jmc.stanford.edu/articles/dartmouth/dartmouth.pdf</a></li>
+    <li>Dartmouth College. Artificial Intelligence (AI) Coined at Dartmouth. <a href="https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth">https://home.dartmouth.edu/about/artificial-intelligence-ai-coined-dartmouth</a></li>
+    <li>総務省. 平成28年版 情報通信白書「人工知能（AI）研究の歴史」. <a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/h28/html/nc142120.html">https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/h28/html/nc142120.html</a></li>
+    <li>Vaswani, A. ほか (2017). Attention Is All You Need. <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+    <li>Ho, J., Jain, A., Abbeel, P. (2020). Denoising Diffusion Probabilistic Models. <a href="https://arxiv.org/abs/2006.11239">https://arxiv.org/abs/2006.11239</a></li>
+    <li>Rombach, R. ほか (2021). High-Resolution Image Synthesis with Latent Diffusion Models. <a href="https://arxiv.org/abs/2112.10752">https://arxiv.org/abs/2112.10752</a></li>
+    <li>CompVis. stable-diffusion（公式リポジトリの README）. <a href="https://github.com/CompVis/stable-diffusion">https://github.com/CompVis/stable-diffusion</a></li>
+    <li>Bommasani, R. ほか (2021). On the Opportunities and Risks of Foundation Models. <a href="https://arxiv.org/abs/2108.07258">https://arxiv.org/abs/2108.07258</a></li>
+    <li>Ouyang, L. ほか (2022). Training language models to follow instructions with human feedback. <a href="https://arxiv.org/abs/2203.02155">https://arxiv.org/abs/2203.02155</a></li>
+    <li>Kaplan, J. ほか (2020). Scaling Laws for Neural Language Models. <a href="https://arxiv.org/abs/2001.08361">https://arxiv.org/abs/2001.08361</a></li>
+    <li>Wei, J. ほか (2022). Emergent Abilities of Large Language Models. <a href="https://arxiv.org/abs/2206.07682">https://arxiv.org/abs/2206.07682</a></li>
+    <li>Sennrich, R., Haddow, B., Birch, A. (2015). Neural Machine Translation of Rare Words with Subword Units. <a href="https://arxiv.org/abs/1508.07909">https://arxiv.org/abs/1508.07909</a></li>
+    <li>Mikolov, T. ほか (2013). Efficient Estimation of Word Representations in Vector Space. <a href="https://arxiv.org/abs/1301.3781">https://arxiv.org/abs/1301.3781</a></li>
+    <li>Holtzman, A. ほか (2019). The Curious Case of Neural Text Degeneration（Top-p）. <a href="https://arxiv.org/abs/1904.09751">https://arxiv.org/abs/1904.09751</a></li>
+    <li>Anthropic. Context windows. <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">https://platform.claude.com/docs/en/build-with-claude/context-windows</a></li>
+    <li>OpenAI (2025). Introducing gpt-oss. <a href="https://openai.com/index/introducing-gpt-oss/">https://openai.com/index/introducing-gpt-oss/</a></li>
+    <li>Radford, A. ほか (2018). Improving Language Understanding by Generative Pre-Training. <a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf">https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf</a></li>
+    <li>Brown, T. B. ほか (2020). Language Models are Few-Shot Learners. <a href="https://arxiv.org/abs/2005.14165">https://arxiv.org/abs/2005.14165</a></li>
+    <li>OpenAI (2022). Introducing ChatGPT. <a href="https://openai.com/index/chatgpt/">https://openai.com/index/chatgpt/</a></li>
+    <li>OpenAI (2023). GPT-4. <a href="https://openai.com/index/gpt-4-research/">https://openai.com/index/gpt-4-research/</a></li>
+    <li>OpenAI (2023). GPT-4 Technical Report. <a href="https://arxiv.org/abs/2303.08774">https://arxiv.org/abs/2303.08774</a></li>
+    <li>OpenAI (2025). Why language models hallucinate. <a href="https://openai.com/index/why-language-models-hallucinate/">https://openai.com/index/why-language-models-hallucinate/</a></li>
+    <li>OpenAI (2025). Introducing Operator. <a href="https://openai.com/index/introducing-operator/">https://openai.com/index/introducing-operator/</a></li>
+    <li>OpenAI (2025). Introducing Codex. <a href="https://openai.com/index/introducing-codex/">https://openai.com/index/introducing-codex/</a></li>
+    <li>OpenAI (2024). Hello GPT-4o. <a href="https://openai.com/index/hello-gpt-4o/">https://openai.com/index/hello-gpt-4o/</a></li>
+    <li>OpenAI (2024). Introducing OpenAI o1-preview. <a href="https://openai.com/index/introducing-openai-o1-preview/">https://openai.com/index/introducing-openai-o1-preview/</a></li>
+    <li>Wei, J. ほか (2022). Chain-of-Thought Prompting Elicits Reasoning in Large Language Models. <a href="https://arxiv.org/abs/2201.11903">https://arxiv.org/abs/2201.11903</a></li>
+    <li>C2PA. <a href="https://c2pa.org/">https://c2pa.org/</a></li>
+    <li>Anthropic (2024). Building effective agents. <a href="https://www.anthropic.com/research/building-effective-agents">https://www.anthropic.com/research/building-effective-agents</a></li>
+    <li>Lewis, P. ほか (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. <a href="https://arxiv.org/abs/2005.11401">https://arxiv.org/abs/2005.11401</a></li>
+    <li>Anthropic (2024). Introducing Contextual Retrieval. <a href="https://www.anthropic.com/news/contextual-retrieval">https://www.anthropic.com/news/contextual-retrieval</a></li>
+    <li>Gao, Y. ほか (2023). Retrieval-Augmented Generation for Large Language Models: A Survey. <a href="https://arxiv.org/abs/2312.10997">https://arxiv.org/abs/2312.10997</a></li>
+    <li>Singh, A. ほか (2025). Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG. <a href="https://arxiv.org/abs/2501.09136">https://arxiv.org/abs/2501.09136</a></li>
+    <li>Edge, D. ほか (2024). From Local to Global: A Graph RAG Approach to Query-Focused Summarization. <a href="https://arxiv.org/abs/2404.16130">https://arxiv.org/abs/2404.16130</a></li>
+    <li>Anthropic (2025). How we built our multi-agent research system. <a href="https://www.anthropic.com/engineering/multi-agent-research-system">https://www.anthropic.com/engineering/multi-agent-research-system</a></li>
+    <li>Anthropic (2024). Introducing computer use. <a href="https://www.anthropic.com/news/3-5-models-and-computer-use">https://www.anthropic.com/news/3-5-models-and-computer-use</a></li>
+    <li>Yao, S. ほか (2022). ReAct: Synergizing Reasoning and Acting in Language Models. <a href="https://arxiv.org/abs/2210.03629">https://arxiv.org/abs/2210.03629</a></li>
+    <li>Anthropic. Tool use with Claude. <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview</a></li>
+    <li>Anthropic (2025). Effective context engineering for AI agents. <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">https://www.anthropic.com/research/effective-context-engineering-for-ai-agents</a></li>
+    <li>Anthropic (2024). Introducing the Model Context Protocol. <a href="https://www.anthropic.com/news/model-context-protocol">https://www.anthropic.com/news/model-context-protocol</a></li>
+    <li>Google (2025). Announcing the Agent2Agent Protocol (A2A). <a href="https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/">https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/</a></li>
+    <li>Anthropic. Agent Skills. <a href="https://claude.com/resources/articles/skills">https://claude.com/resources/articles/skills</a></li>
+    <li>OWASP. LLM01:2025 Prompt Injection. <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">https://genai.owasp.org/llmrisk/llm01-prompt-injection/</a></li>
+    <li>OWASP. LLM06:2025 Excessive Agency. <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/">https://genai.owasp.org/llmrisk/llm062025-excessive-agency/</a></li>
+    <li>個人情報保護委員会. 法令・ガイドライン等. <a href="https://www.ppc.go.jp/personalinfo/legal/">https://www.ppc.go.jp/personalinfo/legal/</a></li>
+    <li>個人情報保護委員会 (2026). 個人情報保護法等の一部を改正する法律について. <a href="https://www.ppc.go.jp/files/pdf/260717_kaiseihounitsuite.pdf">https://www.ppc.go.jp/files/pdf/260717_kaiseihounitsuite.pdf</a></li>
+    <li>個人情報保護委員会. 令和8年改正個人情報保護法について. <a href="https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/">https://www.ppc.go.jp/personalinfo/legal/r8kaiseihogohou/</a></li>
+    <li>個人情報保護委員会 (2023). 生成AIサービスの利用に関する注意喚起等について. <a href="https://www.ppc.go.jp/news/careful_information/230602_AI_utilize_alert/">https://www.ppc.go.jp/news/careful_information/230602_AI_utilize_alert/</a></li>
+    <li>経済産業省. 営業秘密. <a href="https://www.meti.go.jp/policy/economy/chizai/chiteki/trade-secret.html">https://www.meti.go.jp/policy/economy/chizai/chiteki/trade-secret.html</a></li>
+    <li>文化庁. AIと著作権について（「AIと著作権に関する考え方について」を含む）. <a href="https://www.bunka.go.jp/seisaku/chosakuken/aiandcopyright.html">https://www.bunka.go.jp/seisaku/chosakuken/aiandcopyright.html</a></li>
+    <li>総務省・経済産業省 (2026). AI事業者ガイドライン（第1.2版）. <a href="https://www.soumu.go.jp/main_content/001099163.pdf">https://www.soumu.go.jp/main_content/001099163.pdf</a></li>
+    <li>e-Gov 法令検索. 人工知能関連技術の研究開発及び活用の推進に関する法律（令和7年法律第53号）. <a href="https://laws.e-gov.go.jp/law/507AC0000000053">https://laws.e-gov.go.jp/law/507AC0000000053</a></li>
+    <li>総務省. 広島AIプロセス. <a href="https://www.soumu.go.jp/hiroshimaaiprocess/">https://www.soumu.go.jp/hiroshimaaiprocess/</a></li>
+    <li>European Commission. AI Act. <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai</a></li>
+    <li>Anthropic. Prompting best practices. <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices">https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices</a></li>
+  </ul>
+  <p>生成AIのしくみと歴史を読み物として知りたいときは、<a href="../generative-ai-intro/">生成AIってどんなもの？</a>もどうぞ。</p>
+</section>
+
+<footer>
+  <p>この資料は生成AIの手を借りて書き、記述は上の出典と照らし合わせて確かめています。出典で確かめられなかった記述には「未確認」と書いています。</p>
+</footer>
+
+</main>
+</body>
+</html>
