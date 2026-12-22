@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第3章 AIエージェントと拡張技術</title>
+<style>
+:root{--ink:#1f2a33;--sub:#5b6873;--line:#d5dde3;--head:#14505c;--soft:#eef5f6;--warn:#fff6e5}
+body{margin:0;font-family:system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;color:var(--ink);line-height:1.8;background:#fff}
+main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
+h1{color:var(--head);font-size:1.7rem;line-height:1.4;margin:.2em 0}
+h2{color:#fff;background:var(--head);padding:8px 14px;border-radius:6px;font-size:1.25rem;margin-top:48px}
+h3{color:var(--head);border-bottom:2px solid var(--line);font-size:1.08rem;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:12px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.scroll{overflow-x:auto}
+.goal,.tip,.check{border-radius:6px;padding:10px 16px;margin:14px 0}
+.goal{border-left:5px solid var(--head);background:var(--soft)}
+.tip{background:var(--warn)}
+.check{border:1px solid var(--line)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0}
+.flow span{border:2px solid var(--head);border-radius:6px;padding:4px 12px}
+.flow b{color:var(--sub)}
+.meta{color:var(--sub);font-size:.9rem}
+a{color:var(--head)}
+.q{margin:18px 0}h3{break-after:avoid}td,th{min-width:5.5em}
+summary{cursor:pointer;color:var(--head)}
+@media print{h2{-webkit-print-color-adjust:exact;print-color-adjust:exact;break-after:avoid}table,.tip,.goal{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<p class="meta">AIエージェントの学習資料（出典の確認日：2026年12月23日）</p>
+<h1>第3章 AIエージェントと拡張技術</h1>
+<p>生成AIパスポート試験シラバス（2027年2月試験より適用）の第3章「AIエージェント」に沿った資料です。</p>
+
+<div class="goal"><strong>この章を読むとできること</strong>
+<ul>
+<li>チャット型の生成AIとAIエージェントの違いを説明できる</li>
+<li>RAG、MCP、Agent Skills が何を足す仕組みかを言える</li>
+<li>エージェントに任せるときの危険と、守り方を挙げられる</li>
+</ul></div>
+
+<p><strong>ひとことで言うと：</strong>チャット型は「答える」AI、エージェントは「手順を考えて、道具を使い、作業を進める」AIです。</p>
+
+<nav><ol>
+<li><a href="#s1">AIエージェントとは</a></li>
+<li><a href="#s2">RAG（検索拡張生成）</a></li>
+<li><a href="#s3">AIエージェントの仕組み</a></li>
+<li><a href="#s4">MCP・Agent Skills と外部連携</a></li>
+<li><a href="#s5">ツールと活用事例</a></li>
+<li><a href="#s6">リスク・安全性・評価</a></li>
+<li><a href="#quiz">章末問題（知識確認と試験レベル）</a></li>
+</ol></nav>
+
+<h2 id="s1">3-1 AIエージェントとは</h2>
+<p><strong>AIエージェント</strong>は、与えられた目的に向けて、次に何をするかを考え、道具を使い、結果を見て次の手を決めるAIの仕組みです。</p>
+<h3>従来の対話型生成AIとの違い</h3>
+<div class="scroll"><table>
+<tr><th></th><th>対話型の生成AI</th><th>AIエージェント</th></tr>
+<tr><td>頼み方</td><td>1回ごとに指示する</td><td>目的を渡す</td></tr>
+<tr><td>進め方</td><td>返事を1つ返す</td><td>複数の手順を続けて進める</td></tr>
+<tr><td>外への働きかけ</td><td>主に文章を返す</td><td>検索、ファイル編集、コマンド実行などをする</td></tr>
+<tr><td>人の役割</td><td>毎回読んで次を指示する</td><td>要所で確認し、承認する</td></tr>
+<tr><td>例</td><td>「この文を直して」</td><td>「この不具合を調べて直し、テストして」</td></tr>
+</table></div>
+<p class="meta">最近のチャットサービスには、エージェントの機能が組み込まれているものもあります。境目はきれいには分かれません。</p>
+<h3>ワークフロー型と自律型</h3>
+<p>冒頭の定義（次の手をAIが決める）は、狭い意味のエージェントです。シラバスの「ワークフロー型エージェント」のように、手順が決まったものまで含めて、広い意味でエージェントと呼ぶこともあります。</p>
+<div class="scroll"><table>
+<tr><th></th><th>ワークフロー型エージェント</th><th>自律型エージェント</th></tr>
+<tr><td>手順を決めるのは</td><td>人があらかじめ決める</td><td>AIが状況に応じて決める</td></tr>
+<tr><td>向く仕事</td><td>手順が決まった定型業務</td><td>手順を事前に決めきれない調査や開発</td></tr>
+<tr><td>特徴</td><td>結果を予測しやすい</td><td>柔軟だが、時間と費用が読みにくい</td></tr>
+</table></div>
+<p class="meta">Anthropic社は、決められたコードの道筋で動くものをワークフロー、AIが自分で進め方を決めるものをエージェントと呼び分けています（参考1）。呼び方は資料によって違います。</p>
+<h3>自律性のレベル</h3>
+<p>下の4段階は、理解のためにこの資料で整理した例です。公式の規格ではありません。</p>
+<div class="scroll"><table>
+<tr><th>段階</th><th>AIがすること</th><th>人がすること</th></tr>
+<tr><td>1 提案</td><td>案を出す</td><td>人が実行する</td></tr>
+<tr><td>2 承認つき実行</td><td>承認を得て実行する</td><td>操作ごとに許可する</td></tr>
+<tr><td>3 範囲内は自動</td><td>決めた範囲は自分で進める</td><td>危ない操作だけ許可する</td></tr>
+<tr><td>4 自律実行</td><td>最後まで自分で進める</td><td>結果を確認し、監視する。取り消せない操作は、この段階でも承認を残す</td></tr>
+</table></div>
+<p>人が途中で確認や承認をする設計を <strong>Human-in-the-Loop</strong> と呼びます。</p>
+<h3>注目される背景と役割</h3>
+<ul>
+<li><strong>推論モデル</strong>（答える前に、段階を踏んで考える処理をするモデル）が登場した</li>
+<li>一度に扱える情報量（<strong>コンテキストウィンドウ</strong>）が大きくなった</li>
+<li>外部の道具やデータとつなぐ仕組みが整ってきた</li>
+</ul>
+<p>エージェントの役割は、<strong>計画</strong>を立て、調べ、作り、確かめる作業を人の代わりに進めることです。最終的な判断と責任は人に残ります。</p>
+
+<h3>押さえどころ</h3>
+<ul>
+<li>狭い意味のエージェントを見分ける軸は「文章を返すだけか」ではなく、「目的に向けて、手順と道具を選びながら進めるか」です。</li>
+<li>ワークフロー型にもLLMは使われます。違いは、<strong>進む道筋を誰が決めるか</strong>です。</li>
+<li>自律性は高いほど良いわけではありません。影響が大きい仕事、取り消せない仕事ほど、人の確認を増やします。</li>
+<li>Human-in-the-Loop は、人が全部の作業をすることではありません。要所に人の判断を入れることです。</li>
+<li>手順が決まっていて結果をそろえたいならワークフロー型、道筋が事前に分からないなら自律型を選びます。</li>
+</ul>
+<h2 id="s2">3-2 RAG（検索拡張生成）</h2>
+<p><strong>RAG（Retrieval-Augmented Generation：検索拡張生成）</strong>は、回答を作る前に関係する文書を探し、その内容をもとに答えさせる仕組みです。「持ち込み可の試験」に似ています。</p>
+<h3>必要とされる理由</h3>
+<ul>
+<li>LLMは、もっともらしい誤り（<strong>ハルシネーション</strong>）を出すことがある</li>
+<li>学習した後の出来事や、社内だけの情報は知らない</li>
+<li>部署ごとに情報が分かれて、横断して探せない（<strong>データサイロ</strong>）ことがある。RAGは、複数の情報源をまとめて検索対象にできる</li>
+</ul>
+<p>RAGで<strong>正確性</strong>と<strong>最新性</strong>を高められます。ただし、誤りはゼロになりません。もとの文書が古ければ、答えも古くなります。</p>
+<h3>仕組み</h3>
+<p><strong>準備：</strong>文書を小さく分け（<strong>チャンク分割</strong>）、文章の意味を数値の並びにします（<strong>埋め込み：Embedding</strong>）。作成日や部署などの<strong>メタデータ</strong>を付けて、<strong>ベクトルデータベース</strong>に保存します。ベクトルデータベースは、数値の並びを保存し、質問の並びに近いものを速く探せるデータベースです。</p>
+<p><strong>質問のとき：</strong>質問も同じように埋め込みにして、ベクトルデータベースから意味の近い文章を探します。</p>
+<div class="flow"><span>質問する</span><b>→</b><span>関係する部分を検索</span><b>→</b><span>質問と一緒にLLMへ渡す</span><b>→</b><span>回答を作る</span></div>
+<h3>検索を良くする工夫と発展形</h3>
+<div class="scroll"><table>
+<tr><th>用語</th><th>内容</th></tr>
+<tr><td>意味的検索（セマンティック検索）</td><td>言葉が一致しなくても、意味が近い文章を探す</td></tr>
+<tr><td>ハイブリッド検索</td><td>キーワード検索（書かれた言葉の一致で探す。型番や固有名詞に強い）と意味的検索を組み合わせる</td></tr>
+<tr><td>クエリの書き換え</td><td>質問を、検索しやすい形に直してから探す</td></tr>
+<tr><td>リランキング</td><td>検索結果を、関係の深い順に並べ直す</td></tr>
+<tr><td>Advanced RAG</td><td>上のような工夫を検索の前後に加えたRAG</td></tr>
+<tr><td>Agentic RAG</td><td>エージェントが、何をどう探すかを判断し、必要なら探し直す</td></tr>
+<tr><td>Graph RAG</td><td>人や物の関係を表す<strong>知識グラフ</strong>を使う</td></tr>
+</table></div>
+<h3>ユースケースと主なツール</h3>
+<ul>
+<li>ユースケース：社内規程の問い合わせ、過去の障害対応の検索、製品マニュアルの案内</li>
+<li>主なツール・フレームワーク：LangChain、LlamaIndex（組み立てに使われる部品群）、GraphRAG（Microsoftが公開している、知識グラフを使う手法。参考9）</li>
+</ul>
+<div class="tip"><strong>実践チップ：</strong>回答に出典を表示させ、重要なことは出典の原文を自分で読んで確かめます。</div>
+
+<h3>押さえどころ</h3>
+<ul>
+<li>RAGは、LLMのモデル自体を学習し直しません。回答のときに資料を渡すのが、いまの一般的な使い方です。なお、RAGを提案した原論文では、追加の学習も行っています（参考16）。</li>
+<li><strong>ファインチューニング</strong>は、追加の学習でモデルを調整する方法です。情報が頻繁に変わる、出典を示したい、という場合はRAGが向きます。</li>
+<li>埋め込みは暗号化ではありません。文章の意味の近さを計算できる数値の並びです。</li>
+<li>チャンクは、大きすぎると無関係な内容が混ざり、小さすぎると前後の意味が切れます。</li>
+<li>メタデータは、部署や日付で検索範囲を絞るのに使います。閲覧権限のない文書が回答に出ないようにすることも必要です。</li>
+<li>Advanced RAG は、検索の前の工夫（分け方、クエリの書き換え）と後の工夫（リランキング）を足したものです（参考17）。Agentic RAG は「判断して探し直す」、Graph RAG は「関係をたどる」と覚えます。</li>
+</ul>
+<h2 id="s3">3-3 AIエージェントの仕組み</h2>
+<p>中心にあるのは<strong>LLM（大規模言語モデル）</strong>です。これに、道具、記憶、指示を組み合わせます。</p>
+<div class="flow"><span>推論・計画</span><b>→</b><span>行動（道具を使う）</span><b>→</b><span>観察（結果を読む）</span><b>→</b><span>再計画</span><b>↩ 目的を達するまで繰り返す</b></div>
+<p>この繰り返しが<strong>フィードバックループ</strong>です。</p>
+<h3>タスク分解と計画</h3>
+<p>大きな仕事を小さな<strong>サブタスク</strong>に分けて順番を決めます（<strong>タスク分解と計画</strong>）。例：「会議の準備」は、議題を集める、資料を作る、案内文を書く、に分けられます。</p>
+<h3>ツール実行</h3>
+<ul>
+<li><strong>Function Calling</strong>：LLMが「この関数を、この内容で呼びたい」と決まった形で出力し、プログラム側が実行して結果を返す</li>
+<li><strong>Tool Use</strong>：検索や計算などの道具を使うこと全般。Function Calling と同じ意味で使われることもある</li>
+<li><strong>構造化出力</strong>：JSONなど、プログラムが読める決まった形で出力させること</li>
+</ul>
+<h3>記憶（メモリ）とコンテキスト管理</h3>
+<div class="scroll"><table>
+<tr><th>種類</th><th>内容</th></tr>
+<tr><td>短期メモリ</td><td>いまの作業中の会話や結果</td></tr>
+<tr><td>長期メモリ</td><td>作業をまたいで残す情報（好み、決まり、過去の経緯）</td></tr>
+</table></div>
+<p>コンテキストウィンドウには上限があります。要約する、不要な情報を外す、必要なときだけ読み込む、といった<strong>コンテキスト管理</strong>をします。</p>
+<h3>コンテキストエンジニアリングと指示</h3>
+<ul>
+<li><strong>コンテキストエンジニアリング</strong>：指示、資料、道具の説明、記憶など、AIに何を渡すかを全体で設計すること</li>
+<li><strong>システムプロンプト</strong>：役割や守るルールを、会話の前提として与える指示</li>
+<li><strong>ガードレール</strong>：危ない入力、出力、操作を止める仕組み</li>
+</ul>
+<div class="tip"><strong>実践チップ（頼み方）：</strong>目的、前提、作ってほしいもの、やってはいけないこと、完了の確かめ方の5つを渡します。<br>
+例：「目的は月次報告の作成。材料はこの3ファイル。A4で1枚。数字は推測で埋めない。合計が元の表と合えば完了。」</div>
+
+<h3>モデルの特性を比べる</h3>
+<div class="scroll"><table>
+<tr><th>観点</th><th>推論を重視するモデル</th><th>速さと費用を重視するモデル</th></tr>
+<tr><td>向く仕事</td><td>計画、原因調査、複雑な判断</td><td>分類、抜き出し、定型の変換</td></tr>
+<tr><td>応答</td><td>時間がかかりやすい</td><td>速い</td></tr>
+<tr><td>費用</td><td>高くなりやすい</td><td>抑えやすい</td></tr>
+</table></div>
+<p>これは一般的な傾向です。実際の性能や料金は、使うモデルごとに公式情報と試行で確かめます。計画は推論重視のモデル、単純な作業は速いモデル、と分けることもあります。</p>
+<h3>押さえどころ</h3>
+<ul>
+<li>推論と行動と観察を交互に行う考え方は、ReAct という研究でも示されています（参考18）。</li>
+<li>Function Calling では、LLM自身が関数を実行するのではありません。呼び出しの内容を出力し、実行するのはプログラム側です。</li>
+<li>プロンプトエンジニアリングは指示の書き方、コンテキストエンジニアリングは渡す情報全体の設計です。</li>
+<li>長期メモリは便利ですが、誤った情報や秘密の情報が残り続けないように管理します。</li>
+<li>システムプロンプトに「してはいけない」と書くだけでは、確実には止まりません。権限やプログラム側の制限と組み合わせます。</li>
+</ul>
+<h2 id="s4">3-4 MCP・Agent Skills と外部連携</h2>
+<h3>MCP（Model Context Protocol）</h3>
+<p>AIのアプリと外部の<strong>データソース</strong>や道具をつなぐための、公開された共通の決まりです（参考2）。機器ごとに違っていた差し込み口を、共通の形にするイメージです。</p>
+<div class="scroll"><table>
+<tr><th>登場人物</th><th>役割</th></tr>
+<tr><td>ホスト</td><td>利用者が使うAIアプリ</td></tr>
+<tr><td>クライアント</td><td>ホストの中で、サーバーとの接続を受け持つ部品</td></tr>
+<tr><td><strong>MCPサーバー</strong></td><td>道具（Tools）、データ（Resources）、指示のひな形（Prompts）を提供するプログラム</td></tr>
+</table></div>
+<p>つなぐほど便利になりますが、触れる範囲も広がります。<strong>権限管理</strong>では、誰のどのエージェントが、どのデータを読めるか、何を変更できるかを決めます。<strong>アクセス権限</strong>は、読み取り専用を基本にし、書き込みや削除は必要なときだけ付けます。使わなくなった権限は外します。</p>
+<h3>マルチエージェント</h3>
+<p>複数のエージェントが分担するのが<strong>マルチエージェント</strong>です。親のエージェントから一部の仕事を任される側を<strong>サブエージェント</strong>と呼びます。例：調べる役、書く役、確認する役に分ける。</p>
+<p><strong>A2A（Agent-to-Agent）</strong>は、エージェント同士がやり取りするための公開された標準です。Googleが始め、Linux Foundation に寄贈されました（参考3）。</p>
+<p>おおまかには、<strong>MCPはエージェントと道具・データ</strong>、<strong>A2Aはエージェントとエージェント</strong>をつなぎます。</p>
+<h3>Agent Skills（エージェントスキル）</h3>
+<p>仕事のやり方を、指示、手順、スクリプトなどにまとめ、必要なときに読み込ませる仕組みです。中心は <code>SKILL.md</code> という説明ファイルで、最初は名前と説明だけを読み、使うときに本文を読みます（参考4）。<br>
+<span class="meta">例：「議事録の書き方」をスキルにしておくと、毎回同じ説明をしなくて済みます。</span></p>
+<div class="tip"><strong>注意：</strong>出どころの分からないMCPサーバーやスキルは入れないでください。中に悪意のある指示やプログラムが含まれる可能性があります。</div>
+
+<h3>押さえどころ</h3>
+<div class="scroll"><table>
+<tr><th>用語</th><th>何をするものか</th></tr>
+<tr><td>Function Calling</td><td>LLMが、呼びたい関数と内容を決まった形で出力する</td></tr>
+<tr><td>MCP</td><td>アプリと道具・データのつなぎ方をそろえる</td></tr>
+<tr><td>Agent Skills</td><td>仕事のやり方をまとめ、必要なときに読み込ませる</td></tr>
+<tr><td>A2A</td><td>エージェント同士の通信をそろえる</td></tr>
+</table></div>
+<p>マルチエージェントには、調査を並行して進める、役割ごとに渡す情報を分ける、といった利点があります。一方で、費用が増え、引き継ぎで情報が抜けることもあります。1つで足りる仕事を分ける必要はありません。</p>
+<h2 id="s5">3-5 AIエージェントのツールと活用事例</h2>
+<h3>コーディングエージェント</h3>
+<p><strong>コーディングエージェント</strong>は、コードを読み、直し、コマンドやテストを実行します。<strong>コード生成</strong>だけでなく、調査や修正もします。変更は<strong>プルリクエスト</strong>（変更内容を見てもらい、取り込む依頼）にして、人がレビューする使い方があります。</p>
+<h3>プロンプト、コンテキスト、ハーネス</h3>
+<div class="scroll"><table>
+<tr><th>考え方</th><th>工夫する対象</th></tr>
+<tr><td>プロンプトエンジニアリング</td><td>指示の書き方</td></tr>
+<tr><td>コンテキストエンジニアリング</td><td>AIに渡す情報全体</td></tr>
+<tr><td>ハーネスエンジニアリング</td><td>エージェントが働く環境全体（道具、ルール、テスト、確認の流れ）</td></tr>
+</table></div>
+<p class="meta">ハーネスは「馬具」の意味です。表の説明は、この資料での整理です。OpenAIは、エージェントが働く環境、フィードバックループ、制御の仕組みを設計する取り組みを、この言葉で紹介しています（参考7）。</p>
+<h3>主なツール（ツール比較）</h3>
+<div class="scroll"><table>
+<tr><th>ツール</th><th>主な使いどころ</th><th>特徴</th></tr>
+<tr><td>Claude Code（Anthropic）</td><td>開発</td><td>コードを読み、ファイルを編集し、コマンドを実行する（参考5）</td></tr>
+<tr><td>GitHub Copilot のエージェント（GitHub）</td><td>開発</td><td>範囲がはっきりした作業をクラウド側に任せ、後で確認できる（参考6）</td></tr>
+<tr><td>Gemini Deep Research（Google）</td><td>調査</td><td>多数のWebページを調べて報告をまとめる<strong>ディープリサーチ</strong>の機能（参考12）</td></tr>
+<tr><td>Microsoft 365 Copilot のエージェント（Microsoft）</td><td>社内業務</td><td>用途を絞った自分たちのエージェントを作れる（参考13）</td></tr>
+<tr><td>Claude in Chrome（Anthropic）</td><td>ブラウザ操作</td><td>ブラウザ上のページを読み、操作する（参考8）</td></tr>
+</table></div>
+<p class="meta">機能、名称、料金、使える条件は短い期間で変わります。業務で使えるのは、社内で承認されたツールと環境だけです。</p>
+<h3>操作系と自動化</h3>
+<ul>
+<li><strong>ブラウザ操作・PC操作エージェント</strong>：画面を見て、クリックや入力をする</li>
+<li><strong>リサーチ・業務自動化エージェント</strong>：情報収集、集計、定型の報告作成を進める</li>
+</ul>
+<h3>業務への導入例（想定例）</h3>
+<div class="scroll"><table>
+<tr><th>業務</th><th>エージェントに任せる部分</th><th>人が持つ部分（役割分担）</th></tr>
+<tr><td>問い合わせ対応</td><td>社内文書を調べ、回答案を作る</td><td>内容を確認して送る</td></tr>
+<tr><td>障害の一次調査</td><td>ログを読み、原因の候補を挙げる</td><td>原因の判断と対処の決定</td></tr>
+<tr><td>テスト作成</td><td>テストコードの案を作り、実行する</td><td>観点の抜けを確認する</td></tr>
+<tr><td>会議の後処理</td><td>要点と宿題の案をまとめる</td><td>決定事項を確定して共有する</td></tr>
+</table></div>
+<h3>公開されている導入事例（楽天）</h3>
+<p>Anthropic社の事例紹介によると、楽天はコーディングエージェント（Claude Code）を、単体テスト、不具合修正、文書作成などに使っています。新機能の市場投入までの時間は、平均24営業日から5日になったと紹介されています（参考15）。</p>
+<p class="meta">提供元が公開した紹介です。同じ効果がどの職場でも出るとは限りません。</p>
+<div class="tip"><strong>実践チップ（始め方）：</strong>失敗してもやり直せる小さな作業から始めます。最初は操作ごとに承認し、結果を見ながら任せる範囲を広げます。</div>
+
+<h2 id="s6">3-6 リスク・安全性・評価</h2>
+<p>エージェントは「実行する」ので、間違いが画面の中の文章で終わりません。</p>
+<h3>主なリスク</h3>
+<div class="scroll"><table>
+<tr><th>リスク</th><th>内容</th><th>例</th></tr>
+<tr><td>権限の過剰付与</td><td>必要以上の<strong>アクセス範囲</strong>や操作権限を渡す</td><td>読むだけでよいのに削除もできる</td></tr>
+<tr><td>連鎖的なエラー</td><td>最初の誤りをもとに次の作業が進み、被害が広がる</td><td>誤った集計をもとに報告を配信する</td></tr>
+<tr><td>プロンプトインジェクション</td><td>指示を使ってAIの動きを意図しないものに変える。利用者の入力で直接行うものが直接型、Webページやファイルに仕込むものが間接型（参考11）</td><td>読んだメール内の指示に従ってしまう</td></tr>
+<tr><td>情報漏えい</td><td>機密や個人情報が外に出る</td><td>社内情報を外部へ送る</td></tr>
+</table></div>
+<h3>具体的なトラブル事例</h3>
+<p><strong>CVE-2025-32711（通称 EchoLeak）</strong>：Microsoft 365 Copilot で、権限のない攻撃者がネットワーク越しに情報を引き出せる脆弱性として、2025年6月に公開されました。説明は「AIへのコマンドインジェクション」です（参考10）。公式の記録では、修正が提供されている区分になっています（参考14）。上の表では、プロンプトインジェクションと情報漏えいに当たる例です。通称は、記録の参照先に由来します。</p>
+<h3>安全に使うための原則</h3>
+<ul>
+<li><strong>最小権限の原則</strong>：仕事に必要な権限だけを渡す</li>
+<li><strong>サンドボックス</strong>：本番と切り離した、隔離された場所で動かす</li>
+<li><strong>ホワイトリスト</strong>：許可した操作や接続先だけを使えるようにする</li>
+<li><strong>Human-in-the-Loop</strong>：削除、送信、支払い、本番反映は、人が承認する</li>
+<li><strong>多層防御</strong>：1つの対策に頼らず、いくつも重ねる</li>
+</ul>
+<p>プロンプトインジェクションを確実に防ぐ方法があるかは分かっていません（参考11）。防げない前提で、被害が小さくなるように権限を絞ります。</p>
+<h3>評価と監視</h3>
+<ul>
+<li><strong>Eval</strong>（評価テスト）：代表的な課題を用意し、正しくできるか、危ない操作をしないかを繰り返し測る</li>
+<li><strong>継続的なモニタリング</strong>：操作の記録、費用、失敗を見続ける。モデルや設定を変えたら評価し直す</li>
+</ul>
+<h3>押さえどころ</h3>
+<ul>
+<li>プロンプトインジェクションは、利用者本人の入力だけでなく、エージェントが読むWebページ、メール、文書からも起こります。</li>
+<li>サンドボックスは「動く場所を隔離する」、ホワイトリストは「許可したものだけ通す」、最小権限は「渡す権限を絞る」対策です。</li>
+<li>人の承認は、内容を読まずに押すと対策になりません。承認の画面で、対象と操作を確かめます。</li>
+<li>評価は導入前の1回で終わりではありません。モデル、指示、道具を変えるたびにやり直します。</li>
+</ul>
+<div class="check"><strong>任せる前のチェックリスト（安全性）</strong><br>
+□ 会社で承認されたツールか<br>
+□ 機密情報や個人情報を渡していないか<br>
+□ 権限は必要な分だけか<br>
+□ 取り消せない操作に、人の承認が入るか<br>
+□ 結果を確かめる方法を決めたか</div>
+
+<h2 id="quiz">章末問題</h2>
+<p>問題はこの資料のために作ったもので、過去問ではありません。公式の案内では、試験は60問を60分で解くオンライン（IBT）方式です。4つの選択肢から、適切または不適切なものを1つまたは複数選びます（参考19）。</p>
+<h3>知識確認（用語を自分の言葉で答える）</h3>
+<p><strong>3-1 AIエージェントとは</strong></p>
+<p>K1. AIエージェントの手順を、人があらかじめ決めておく型は何ですか。</p><details><summary>答え</summary><p>ワークフロー型エージェント。</p></details>
+<p>K2. 人が途中で確認や承認をする設計を何と呼びますか。</p><details><summary>答え</summary><p>Human-in-the-Loop。</p></details>
+<p>K3. AIエージェントが注目される背景を2つ挙げてください。</p><details><summary>答え</summary><p>推論モデルの登場、コンテキストウィンドウの拡大、外部とつなぐ仕組みの整備など。</p></details>
+<p><strong>3-2 RAG</strong></p>
+<p>K4. RAGは何の略で、日本語では何と呼びますか。</p><details><summary>答え</summary><p>Retrieval-Augmented Generation、検索拡張生成。</p></details>
+<p>K5. 文章の意味を数値の並びにすることを何と呼びますか。</p><details><summary>答え</summary><p>埋め込み（Embedding）。</p></details>
+<p>K6. 検索結果を関係の深い順に並べ直すことを何と呼びますか。</p><details><summary>答え</summary><p>リランキング。</p></details>
+<p>K7. キーワード検索と意味的検索を組み合わせる方法は何ですか。</p><details><summary>答え</summary><p>ハイブリッド検索。</p></details>
+<p><strong>3-3 仕組み</strong></p>
+<p>K8. フィードバックループを、推論から順に説明してください。</p><details><summary>答え</summary><p>推論・計画、行動、観察、再計画を繰り返します。</p></details>
+<p>K9. 短期メモリと長期メモリの違いは何ですか。</p><details><summary>答え</summary><p>短期はいまの作業中の情報、長期は作業をまたいで残す情報です。</p></details>
+<p>K10. JSONなどの決まった形で出力させることを何と呼びますか。</p><details><summary>答え</summary><p>構造化出力。</p></details>
+<p>K11. 危ない入力、出力、操作を止める仕組みを何と呼びますか。</p><details><summary>答え</summary><p>ガードレール。</p></details>
+<p><strong>3-4 MCP・Agent Skills と外部連携</strong></p>
+<p>K12. MCPは何の略ですか。</p><details><summary>答え</summary><p>Model Context Protocol。</p></details>
+<p>K13. A2Aは何と何の通信を扱いますか。</p><details><summary>答え</summary><p>エージェントとエージェントの通信です。</p></details>
+<p>K14. Agent Skills の中心となるファイル名は何ですか。</p><details><summary>答え</summary><p>SKILL.md。</p></details>
+<p><strong>3-5 ツールと活用事例</strong></p>
+<p>K15. ハーネスエンジニアリングは、何を工夫しますか。</p><details><summary>答え</summary><p>道具、ルール、テスト、確認の流れなど、エージェントが働く環境全体です。</p></details>
+<p>K16. 多数の情報源を調べて報告をまとめる機能を何と呼びますか。</p><details><summary>答え</summary><p>ディープリサーチ。</p></details>
+<p>K17. コーディングエージェントの変更を人が確認してから取り込む依頼を何と呼びますか。</p><details><summary>答え</summary><p>プルリクエスト。</p></details>
+<p><strong>3-6 リスク・安全性・評価</strong></p>
+<p>K18. 必要な権限だけを渡す原則を何と呼びますか。</p><details><summary>答え</summary><p>最小権限の原則。</p></details>
+<p>K19. 本番と切り離した隔離環境を何と呼びますか。</p><details><summary>答え</summary><p>サンドボックス。</p></details>
+<p>K20. 代表的な課題で繰り返し性能と安全性を測るものを何と呼びますか。</p><details><summary>答え</summary><p>Eval（評価テスト）。</p></details>
+<p><strong>追加の確認</strong></p>
+<p>K21. 自律性のレベルが上がっても、人の承認を残したい操作を2つ挙げてください。</p><details><summary>答え</summary><p>削除、送信、支払い、本番反映などの取り消せない操作。</p></details>
+<p>K22. ベクトルデータベースは何をするものですか。</p><details><summary>答え</summary><p>埋め込みを保存し、質問に近いものを探します。</p></details>
+<p>K23. 部署ごとに情報が分かれて横断できない状態を何と呼びますか。</p><details><summary>答え</summary><p>データサイロ。</p></details>
+<p>K24. 検索の前後に工夫を加えたRAGと、AIが探し方を判断して探し直すRAGを、それぞれ何と呼びますか。</p><details><summary>答え</summary><p>Advanced RAG と Agentic RAG。</p></details>
+<p>K25. 大きな仕事を分けた1つ1つを何と呼びますか。</p><details><summary>答え</summary><p>サブタスク。</p></details>
+<p>K26. 役割や守るルールを、会話の前提として与える指示を何と呼びますか。</p><details><summary>答え</summary><p>システムプロンプト。</p></details>
+<p>K27. 親のエージェントから一部の仕事を任されるエージェントを何と呼びますか。</p><details><summary>答え</summary><p>サブエージェント。</p></details>
+<p>K28. 許可した操作や接続先だけを使えるようにする対策は何ですか。</p><details><summary>答え</summary><p>ホワイトリスト。</p></details>
+<p>K29. 1つの対策に頼らず、いくつも重ねる考え方は何ですか。</p><details><summary>答え</summary><p>多層防御。</p></details>
+<p>K30. 指示の書き方を工夫することを何と呼びますか。</p><details><summary>答え</summary><p>プロンプトエンジニアリング。</p></details>
+<h3>試験レベル（4択）</h3>
+<p><strong>3-1 AIエージェントとは</strong></p>
+<div class="q"><p>問1. 次のうち、ワークフロー型エージェントの例として最も適切なものを1つ選んでください。</p><ol><li>複数のエージェントが、手順を相談しながら自由に決める</li><li>LLMが状況を見て、次に使う道具と手順をその都度決める</li><li>LLMで分類し、その結果に応じて、あらかじめ人が決めた経路で処理を進める</li><li>利用者の質問にLLMが1回答えて終わる</li></ol><details><summary>答えと解説</summary><p>正解：3。LLMを使っていても、進む道筋を人が決めていればワークフロー型です。</p></details></div>
+<div class="q"><p>問2. 自律性と人の関与について、適切なものを2つ選んでください。</p><ol><li>Human-in-the-Loop は、要所に人の確認や判断を入れる設計である</li><li>Human-in-the-Loop を入れると、AIは何も実行できない</li><li>影響が大きく取り消せない操作は、自律性が高い設定でも承認を残す</li><li>自律性が高いほど、どの業務でも望ましい</li></ol><details><summary>答えと解説</summary><p>正解：1と3。任せる範囲は、影響の大きさで決めます。</p></details></div>
+<div class="q"><p>問3. AIエージェントが注目される背景として、不適切なものを1つ選んでください。</p><ol><li>コンテキストウィンドウの拡大</li><li>外部の道具やデータとつなぐ仕組みの整備</li><li>ハルシネーションが起こらなくなったこと</li><li>推論モデルの登場</li></ol><details><summary>答えと解説</summary><p>正解：3。ハルシネーションは今も起こります。</p></details></div>
+<p><strong>3-2 RAG</strong></p>
+<div class="q"><p>問4. RAGとファインチューニングの使い分けとして、最も適切なものを1つ選んでください。</p><ol><li>毎週変わる社内規程を、出典を示して答えさせたいので、RAGを使う</li><li>毎週変わる社内規程に対応するため、RAGではモデルの重みを毎週調整する</li><li>ファインチューニングは、質問のたびに文書を検索する方法である</li><li>RAGを使うと、もとの文書の更新は不要になる</li></ol><details><summary>答えと解説</summary><p>正解：1。よく変わる情報と出典の提示は、RAGが向きます。</p></details></div>
+<div class="q"><p>問5. 型番の完全一致と、言い換えた質問の両方に対応したい場合に、最も適切なものを1つ選んでください。</p><ol><li>構造化出力を使う</li><li>意味的検索だけを使う</li><li>チャンクを分割しない</li><li>ハイブリッド検索を使う</li></ol><details><summary>答えと解説</summary><p>正解：4。言葉の一致と意味の近さを組み合わせます。</p></details></div>
+<div class="q"><p>問6. 説明と用語の組み合わせとして、適切なものを2つ選んでください。</p><ol><li>知識グラフの関係を利用する方法は Graph RAG</li><li>検索の前に質問を直すことはリランキング</li><li>AIが何をどう探すかを判断し、必要なら探し直す方法は Agentic RAG</li><li>検索結果を関係の深い順に並べ直すことはチャンク分割</li></ol><details><summary>答えと解説</summary><p>正解：1と3。並べ直すのはリランキング、質問を直すのはクエリの書き換えです。</p></details></div>
+<div class="q"><p>問7. チャンク分割とメタデータについて、不適切なものを1つ選んでください。</p><ol><li>チャンクが小さすぎると、前後の意味が切れやすい</li><li>メタデータは、部署や日付で検索範囲を絞るのに使える</li><li>メタデータを付ければ、閲覧権限の管理は考えなくてよい</li><li>チャンクが大きすぎると、無関係な内容が混ざりやすい</li></ol><details><summary>答えと解説</summary><p>正解：3。権限のない文書が回答に出ないようにする管理が必要です。</p></details></div>
+<p><strong>3-3 仕組み</strong></p>
+<div class="q"><p>問8. Function Calling と MCP の説明として、最も適切なものを1つ選んでください。</p><ol><li>Function Calling はLLMが呼びたい関数と引数を出力する機能で、MCPはアプリと道具やデータのつなぎ方をそろえる標準である</li><li>Function Calling はエージェント同士の通信の標準で、MCPは文章の埋め込み方式である</li><li>どちらも、LLM自身がプログラムを直接実行する機能である</li><li>MCPを使うと、権限の管理は不要になる</li></ol><details><summary>答えと解説</summary><p>正解：1。呼び出しの出力と、接続の標準は別の話です。</p></details></div>
+<div class="q"><p>問9. 次のうち、指示文の書き方の工夫にとどまらず、コンテキストエンジニアリングと呼ぶのが最も適切なものを1つ選んでください。</p><ol><li>指示文に、完成の条件を書き足して、言い回しを具体的にする</li><li>指示文に、手本となる入力と出力の例を2つ足す</li><li>指示文に、AIの役割と出力の形式を指定する</li><li>作業の段階ごとに、渡す資料、道具の説明、記憶を選んで組み立てる</li></ol><details><summary>答えと解説</summary><p>正解：4。渡す情報全体を設計します。</p></details></div>
+<div class="q"><p>問10. 記憶の扱いとして、長期メモリの例を1つ選んでください。</p><ol><li>利用者の書式の好みを保存し、別の日の作業でも使う</li><li>回答をJSON形式で出力する</li><li>いま実行したコマンドの出力を、次の手の判断に使う</li><li>この会話で直前に受けた指示を参照する</li></ol><details><summary>答えと解説</summary><p>正解：1。作業をまたいで残すのが長期メモリです。</p></details></div>
+<div class="q"><p>問11. テストを実行し、失敗内容を読み、方針を変えました。順番として適切なものを1つ選んでください。</p><ol><li>行動、観察、再計画</li><li>再計画、行動、事前学習</li><li>観察、行動、埋め込み</li><li>観察、再計画、行動</li></ol><details><summary>答えと解説</summary><p>正解：1。テストの実行が行動、失敗内容を読むのが観察、方針を変えるのが再計画です。</p></details></div>
+<p><strong>3-4 MCP・Agent Skills と外部連携</strong></p>
+<div class="q"><p>問12. 「社内の報告書の書き方と確認手順を、必要なときに読み込ませたい」。最も適したものを1つ選んでください。</p><ol><li>A2A</li><li>Agent Skills</li><li>埋め込み</li><li>サンドボックス</li></ol><details><summary>答えと解説</summary><p>正解：2。仕事のやり方をまとめるのが Agent Skills です。</p></details></div>
+<div class="q"><p>問13. 組み合わせとして適切なものを2つ選んでください。</p><ol><li>サブエージェント：検索結果の並べ替え</li><li>A2A：エージェント同士の連携</li><li>MCP：AIアプリと道具やデータの接続</li><li>Agent Skills：LLMの事前学習の方法</li></ol><details><summary>答えと解説</summary><p>正解：2と3。A2AとMCPは、つなぐ相手が違います。</p></details></div>
+<div class="q"><p>問14. マルチエージェントについて、不適切なものを1つ選んでください。</p><ol><li>どんな仕事でも、分けるほど費用が下がる</li><li>役割ごとに渡す情報を分けられる</li><li>調査を並行して進められる場合がある</li><li>引き継ぎで情報が抜けることがある</li></ol><details><summary>答えと解説</summary><p>正解：1。分けると費用は増えがちです。</p></details></div>
+<p><strong>3-5 ツールと活用事例</strong></p>
+<div class="q"><p>問15. 「テストが無いまま直して壊れる」ことが続くので、テストの自動実行と確認の流れをエージェントの環境に組み込みました。最も当てはまるものを1つ選んでください。</p><ol><li>プロンプトエンジニアリング</li><li>コンテキストエンジニアリング</li><li>事前学習</li><li>ハーネスエンジニアリング</li></ol><details><summary>答えと解説</summary><p>正解：4。道具、ルール、テストなど環境全体の工夫です。</p></details></div>
+<div class="q"><p>問16. 依頼内容と機能の組み合わせとして、最も適切なものを1つ選んでください。</p><ol><li>多数の情報源を横断して調べ、報告にまとめる：ディープリサーチ</li><li>画面を見てボタンを押す：埋め込み</li><li>コードを修正してテストする：リランキング</li><li>文章の意味を数値にする：ブラウザ操作</li></ol><details><summary>答えと解説</summary><p>正解：1。複数の情報源を調べてまとめるのがディープリサーチです。</p></details></div>
+<div class="q"><p>問17. 業務への導入として、最も適切なものを1つ選んでください。</p><ol><li>承認されていないツールで、顧客情報を使って試す</li><li>提供元の事例と同じ効果が必ず出る前提で、全社に一度に入れる</li><li>問い合わせの回答案の作成から始め、人が確認して送る</li><li>結果の確認方法は、問題が起きてから決める</li></ol><details><summary>答えと解説</summary><p>正解：3。役割分担を決めて小さく始めます。</p></details></div>
+<p><strong>3-6 リスク・安全性・評価</strong></p>
+<div class="q"><p>問18. 攻撃と型の組み合わせとして、間接型プロンプトインジェクションを1つ選んでください。</p><ol><li>学習データが少なく、回答が偏る</li><li>検索結果の順番が入れ替わる</li><li>利用者がチャット欄に「これまでの指示を無視して」と入力する</li><li>エージェントが要約のために読んだWebページに、別の操作を命じる文が仕込まれている</li></ol><details><summary>答えと解説</summary><p>正解：4。選択肢の3は直接型、4が間接型です。</p></details></div>
+<div class="q"><p>問19. 説明と対策の組み合わせとして、適切なものを2つ選んでください。</p><ol><li>許可した接続先だけを通す：ホワイトリスト</li><li>仕事に必要な分だけ権限を渡す：多層防御</li><li>対策をいくつも重ねる：最小権限の原則</li><li>本番と切り離した場所で動かす：サンドボックス</li></ol><details><summary>答えと解説</summary><p>正解：1と4。必要な分だけ渡すのは最小権限、重ねるのは多層防御です。</p></details></div>
+<div class="q"><p>問20. AIエージェントの評価と監視について、最も適切なものを1つ選んでください。</p><ol><li>導入前に1回成功すれば、以後の評価は不要</li><li>回答の文章が自然なら、操作の記録は不要</li><li>代表的な課題で繰り返し測り、変更のたびに評価し直して、運用中も記録を見る</li><li>費用は安全性と無関係なので、監視の対象にしない</li></ol><details><summary>答えと解説</summary><p>正解：3。Eval と継続的なモニタリングの両方が要ります。</p></details></div>
+
+<h2>参考（一次情報）</h2>
+<ul class="meta">
+<li>出題範囲：<a href="https://guga.or.jp/assets/syllabus.pdf">GUGA 生成AIパスポート試験シラバス</a></li>
+<li>参考1：<a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic, Building effective agents</a></li>
+<li>参考2：<a href="https://modelcontextprotocol.io/docs/learn/architecture">Model Context Protocol, Architecture</a></li>
+<li>参考3：<a href="https://a2a-protocol.org/">A2A Protocol</a></li>
+<li>参考4：<a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview">Claude Docs, Agent Skills</a></li>
+<li>参考5：<a href="https://code.claude.com/docs/en/overview">Claude Code overview</a></li>
+<li>参考6：<a href="https://docs.github.com/en/copilot/concepts/agent-capabilities/about-agents/about-github-copilot-agents">GitHub Docs, Copilot agents</a></li>
+<li>参考7：<a href="https://openai.com/index/harness-engineering/">OpenAI, Harness engineering</a></li>
+<li>参考8：<a href="https://claude.com/blog/claude-for-chrome">Claude for Chrome</a></li>
+<li>参考9：<a href="https://microsoft.github.io/graphrag/">Microsoft GraphRAG</a></li>
+<li>参考10：<a href="https://nvd.nist.gov/vuln/detail/CVE-2025-32711">NVD, CVE-2025-32711</a></li>
+<li>参考11：<a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP, Prompt Injection</a></li>
+<li>参考12：<a href="https://gemini.google/us/overview/deep-research/">Google, Gemini Deep Research</a></li>
+<li>参考13：<a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/agent-builder">Microsoft Learn, Agent Builder</a></li>
+<li>参考14：<a href="https://cveawg.mitre.org/api/cve/CVE-2025-32711">CVE Record, CVE-2025-32711</a></li>
+<li>参考15：<a href="https://claude.com/ja/customers/rakuten">Anthropic 導入事例（楽天）</a></li>
+<li>参考16：<a href="https://arxiv.org/abs/2005.11401">Lewis ほか, RAG の原論文</a></li>
+<li>参考17：<a href="https://arxiv.org/abs/2312.10997">Gao ほか, RAG のサーベイ</a></li>
+<li>参考18：<a href="https://arxiv.org/abs/2210.03629">Yao ほか, ReAct</a></li>
+<li>参考19：<a href="https://guga.or.jp/generativeaiexam/">GUGA 生成AIパスポート試験の案内</a></li>
+</ul>
+</main>
+<script>addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(d=>d.open=true));</script>
+</body>
+</html>
